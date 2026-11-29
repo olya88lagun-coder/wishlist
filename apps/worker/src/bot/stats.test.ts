@@ -57,6 +57,14 @@ test("percentages survive an empty database", () => {
   expect(percent(1, 3)).toBe("33%");
 });
 
+test("traffic report keeps saved consent separate from new choices", () => {
+  const text = statsText(stats, { from: "2026-11-23", to: "2026-11-29", entries: 12,
+    atEntry: { unset: 6, accepted: 4, rejected: 2 }, choices: { accepted: 3, rejected: 1 } });
+  expect(text).toContain("Открытия сайта: 12 (2026-11-23 — 2026-11-29, Екатеринбург; не уникальные посетители)");
+  expect(text).toContain("Согласие при открытии: не выбрано 6, принято 4, отказ 2");
+  expect(text).toContain("Новый выбор cookie: принять 3, только нужные 1");
+});
+
 test("roubles are shown with a comma and two decimals", () => {
   expect(rub(13_950)).toBe("0,01 ₽");
   expect(rub(50_000_000)).toBe("50,00 ₽");

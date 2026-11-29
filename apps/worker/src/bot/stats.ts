@@ -1,4 +1,4 @@
-import type { AdminStats } from "@wishlist/db";
+import type { AdminStats, TrafficStats } from "@wishlist/db";
 
 export const STATS_WINDOW_DAYS = 7;
 
@@ -13,7 +13,7 @@ export function rub(microRub: number, digits = 2): string {
   return `${(microRub / MICRO_RUB).toFixed(digits).replace(".", ",")} ₽`;
 }
 
-export function statsText(stats: AdminStats): string {
+export function statsText(stats: AdminStats, traffic?: TrafficStats): string {
   const visits = stats.storeVisits.byStore.map((row) => `${row.store} ${row.count}`).join(", ");
   const searches = stats.storeSearches.byStore.map((row) => `${row.store} ${row.count}`).join(", ");
   const sources = stats.storeSearches.topSources.map((row) => `${row.source} ${row.count}`).join(", ");
@@ -35,5 +35,10 @@ export function statsText(stats: AdminStats): string {
     `AI: ${ai.requests} подборок, ${ai.attempts} попыток, неудачных ${ai.failedAttempts} (${percent(ai.failedAttempts, ai.attempts)})`,
     `AI расход: ${rub(ai.costMicroRub)}, на подборку ${costPerRequest}, на переход ${costPerSearch}`,
     `Хотят оформление: ${stats.themeInterest}`,
+    ...(traffic ? [
+      `Открытия сайта: ${traffic.entries} (${traffic.from} — ${traffic.to}, Екатеринбург; не уникальные посетители)`,
+      `Согласие при открытии: не выбрано ${traffic.atEntry.unset}, принято ${traffic.atEntry.accepted}, отказ ${traffic.atEntry.rejected}`,
+      `Новый выбор cookie: принять ${traffic.choices.accepted}, только нужные ${traffic.choices.rejected}`,
+    ] : []),
   ].join("\n");
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   analyticsConsentGranted,
   readCookieConsent,
@@ -10,6 +10,7 @@ import {
 import { initializeAnalytics } from "@/lib/analytics";
 import { METRIKA_ID, validMetrikaId } from "@/lib/analytics-events";
 import { stopMetrikaForTestTraffic } from "@/lib/analytics-test-traffic";
+import { createTrafficReporter } from "@/lib/traffic-reporter";
 import "./cookie-consent.css";
 
 function applyConsent(value: CookieConsentValue) {
@@ -24,9 +25,13 @@ function applyConsent(value: CookieConsentValue) {
 
 export function CookieConsent() {
   const [visible, setVisible] = useState(false);
+  const traffic = useRef<ReturnType<typeof createTrafficReporter> | null>(null);
 
   useEffect(() => {
-    setVisible(readCookieConsent() === null);
+    const consent = readCookieConsent();
+    traffic.current ??= createTrafficReporter(window);
+    traffic.current.entry(consent);
+    setVisible(consent === null);
     // Уже принятое согласие подхватывает отложенный загрузчик Метрики.
     if (analyticsConsentGranted()) window.__wlLoadMetrika?.();
   }, []);
@@ -34,6 +39,7 @@ export function CookieConsent() {
   if (!visible) return null;
 
   const choose = (value: CookieConsentValue) => {
+    traffic.current?.choice(value);
     applyConsent(value);
     setVisible(false);
   };
@@ -41,7 +47,7 @@ export function CookieConsent() {
   return (
     <div className="cookie-consent" role="dialog" aria-label="Согласие на cookie" aria-live="polite">
       <p className="cookie-consent__copy">
-        Cookie нужны для входа и, с вашего согласия, для статистики.{" "}
+        Cookie нужны для входа. Яндекс Метрика — с вашего согласия.{" "}
         <a href="/privacy">Подробнее</a>
       </p>
       <div className="cookie-consent__actions">
