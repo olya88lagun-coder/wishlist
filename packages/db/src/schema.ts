@@ -14,6 +14,13 @@ export type ItemParseStatus = (typeof parseStatusEnum.enumValues)[number];
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
+// Только суточные суммы: никаких строк посещений или идентификаторов.
+export const trafficDaily = pgTable("traffic_daily", {
+  day: date("day", { mode: "string" }).notNull(),
+  event: text("event").notNull(),
+  count: integer("count").notNull().default(0),
+}, t => [uniqueIndex("traffic_daily_day_event_uq").on(t.day, t.event)]);
+
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   displayName: text("display_name").notNull(),

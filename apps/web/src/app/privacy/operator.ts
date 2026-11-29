@@ -4,7 +4,7 @@ export const OPERATOR = {
   email: "lagutenkova.olga@yandex.ru",
 } as const;
 
-export const PRIVACY_UPDATED_AT = "2026-10-29";
+export const PRIVACY_UPDATED_AT = "2026-11-29";
 
 // Перечень держать в соответствии со схемой базы: добавили поле с личными данными — добавьте строку сюда
 export const COLLECTED_DATA = [

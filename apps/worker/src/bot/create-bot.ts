@@ -1,5 +1,5 @@
-import type { NotifyJob, ParseItemJob } from "@wishlist/core";
-import { adminStats, type Database } from "@wishlist/db";
+import { trafficDay, type NotifyJob, type ParseItemJob } from "@wishlist/core";
+import { adminStats, trafficStats, type Database } from "@wishlist/db";
 import { Bot } from "grammy";
 import type { TelegramConfig } from "../env";
 import type { Logger } from "../log";
@@ -80,7 +80,9 @@ export async function createTelegramBot(deps: BotDeps): Promise<Bot | null> {
   bot.command("stats", async (ctx) => {
     if (!ctx.from || deps.config.adminId === null || ctx.from.id !== deps.config.adminId) return;
     const since = new Date(Date.now() - STATS_WINDOW_DAYS * 86_400_000);
-    await ctx.reply(statsText(await adminStats(deps.db, since)));
+    const now = new Date();
+    const traffic = await trafficStats(deps.db, trafficDay(new Date(now.getTime() - (STATS_WINDOW_DAYS - 1) * 86_400_000)), trafficDay(now));
+    await ctx.reply(statsText(await adminStats(deps.db, since), traffic));
   });
 
   const cardDeps = { appUrl: deps.config.appUrl, imagesPublicBaseUrl: deps.imagesPublicBaseUrl };
