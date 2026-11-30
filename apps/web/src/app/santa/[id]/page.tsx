@@ -8,6 +8,7 @@ import { CopyLinkField } from "../CopyLinkField";
 import { SantaCover, SantaFacts, SantaFrame } from "../SantaPresentation";
 import { DrawButton, ParticipantControls, RecipientLink } from "./GameControls";
 import { RecipientReveal } from "./RecipientReveal";
+import { ExternalRecipientForm } from "./ExternalRecipientForm";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Тайный Санта" };
@@ -49,7 +50,18 @@ export default async function SantaGamePage({ params }: Props) {
                 ? <RecipientLink href={`/${recipient.wishlistSlug}`} />
                 : <p className="santa-note">Список желаний получателя удалён.</p>}
             </RecipientReveal>
+            {game.assignmentMode === "external" && open && (
+              <ExternalRecipientForm gameId={game.id} participants={participants.filter((p) => p.id !== me.participantId)} initialRecipientId={me.recipientParticipantId ?? ""} />
+            )}
             <noscript><p className="santa-recipient__label">Вы дарите: <strong>{recipient.displayName}</strong></p></noscript>
+          </section>
+        ) : game.assignmentMode === "external" && open ? (
+          <section className="santa-paper" aria-labelledby="santa-external-assignment">
+            <p className="santa-kicker">Внешняя жеребьёвка</p>
+            <h2 id="santa-external-assignment">Зафиксируй свой результат</h2>
+            {participants.length < 3
+              ? <p className="santa-note">Когда в игре будет не меньше трёх участников, здесь можно будет указать свою пару.</p>
+              : <ExternalRecipientForm gameId={game.id} participants={participants.filter((p) => p.id !== me.participantId)} />}
           </section>
         ) : (
           <section className="santa-paper" aria-labelledby="santa-waiting">
@@ -100,7 +112,8 @@ export default async function SantaGamePage({ params }: Props) {
             </li>
           ))}
         </ul>
-        {isOrganizer && open && <DrawButton gameId={game.id} participants={participants.length} />}
+        {isOrganizer && open && game.assignmentMode === "automatic" && <DrawButton gameId={game.id} participants={participants.length} />}
+        {game.assignmentMode === "external" && open && <p className="santa-note">Результат жеребьёвки появится у каждого участника после того, как он укажет свою пару.</p>}
       </section>
     </SantaFrame>
   );

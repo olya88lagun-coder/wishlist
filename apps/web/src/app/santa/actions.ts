@@ -4,6 +4,7 @@ import { signSession } from "@wishlist/core";
 import {
   createAnonymousUser,
   createSantaGame,
+  assignSantaRecipient,
   discardAnonymousUser,
   drawSantaGame,
   issueRecoveryToken,
@@ -46,6 +47,7 @@ export async function createSantaGameAction(_prev: FormState, form: FormData): P
     budgetText: field(form, "budget"),
     exchangeDate: field(form, "exchangeDate"),
     organizerName: field(form, "name") || user.displayName,
+    assignmentMode: field(form, "assignmentMode") === "external" ? "external" : "automatic",
   });
   if (!created.ok) {
     if (created.reason === "ANONYMOUS_ORGANIZER") redirect("/login?returnTo=/santa/new");
@@ -54,6 +56,29 @@ export async function createSantaGameAction(_prev: FormState, form: FormData): P
   }
   await recordCompletion({ event: "santa_created", params: {} });
   redirect(`/santa/${created.gameId}`);
+}
+
+export async function assignSantaRecipientAction(gameId: string, recipientParticipantId: string): Promise<{ ok: true; completed: boolean } | { ok: false; message: string }> {
+  const user = await requireUser();
+  const result = await assignSantaRecipient(getDb(), gameId, user.id, recipientParticipantId);
+  if (!result.ok) {
+    const messages = {
+      NOT_FOUND: "Игра или участник не найдены.",
+      NOT_PARTICIPANT: "Вы не участвуете в этой игре.",
+      WRONG_MODE: "В этой игре жеребьёвку проводит сервис.",
+      ALREADY_ASSIGNED: "Получатель уже выбран или жеребьёвка завершена.",
+      INVALID_RECIPIENT: "Выберите другого участника.",
+      RECIPIENT_TAKEN: "Этого человека уже выбрал другой участник. Попросите его проверить ввод.",
+      TOO_FEW: "Для Тайного Санты нужно не меньше трёх участников.",
+    } as const;
+    return { ok: false, message: messages[result.reason] };
+  }
+  revalidatePath(`/santa/${gameId}`);
+  if (result.completed) {
+    await enqueueNotify({ kind: "santa_drawn", gameId });
+    await recordCompletion({ event: "santa_drawn", params: {} });
+  }
+  return result;
 }
 
 export async function joinSantaGameAction(code: string, _prev: SantaJoinState, form: FormData): Promise<SantaJoinState> {

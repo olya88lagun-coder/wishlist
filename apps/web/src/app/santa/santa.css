@@ -172,6 +172,10 @@
 .santa-form__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .santa-page .field { min-width: 0; gap: 6px; }
 .santa-page .field label { color: var(--santa-ink); font-size: .83rem; font-weight: 750; }
+.santa-page fieldset.santa-mode { padding: 12px 14px; border: 1px solid var(--santa-line); border-radius: 14px; }
+.santa-page .santa-mode legend { padding: 0 6px; color: var(--santa-ink); font-weight: 750; }
+.santa-page .santa-mode label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.santa-page .santa-mode input { accent-color: var(--santa-accent); }
 .santa-page .input {
   min-width: 0;
   min-height: 48px;
