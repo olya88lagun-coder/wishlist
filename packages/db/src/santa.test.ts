@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { addItem } from "./items";
 import { SANTA_MAX_GAMES_PER_ORGANIZER, SANTA_MAX_PARTICIPANTS } from "./limits";
 import {
+  assignSantaRecipient,
   assignSantaRecipients,
   createAnonymousUser,
   createSantaGame,
@@ -125,6 +126,52 @@ describe("joinSantaGame", () => {
     if (joined.ok) expect(rows).toHaveLength(4);
     else expect(joined.reason).toBe("CLOSED");
     for (const row of rows) expect(row.recipientParticipantId).not.toBeNull();
+  });
+});
+
+describe("assignSantaRecipient", () => {
+  async function externalGame() {
+    const created = await createSantaGame(db, organizer, {
+      title: "External pairs",
+      budgetText: "",
+      exchangeDate: "2026-12-25",
+      organizerName: "Organizer",
+      assignmentMode: "external",
+    });
+    if (!created.ok) throw new Error("setup");
+    const first = await joinAnonymous(created.joinCode, "Person A");
+    const second = await joinAnonymous(created.joinCode, "Person B");
+    const view = await getSantaGameView(db, created.gameId, organizer);
+    if (!view) throw new Error("setup");
+    const ids = new Map(view.participants.map((participant) => [participant.displayName, participant.id]));
+    return { ...created, first, second, ids };
+  }
+
+  test("saves private external pairs, rejects self and duplicate recipients, then closes the game", async () => {
+    const game = await externalGame();
+    expect((await getSantaGameView(db, game.gameId, organizer))?.game.assignmentMode).toBe("external");
+    expect(await drawSantaGame(db, game.gameId, organizer)).toEqual({ ok: false, reason: "WRONG_MODE" });
+    expect(await assignSantaRecipient(db, game.gameId, organizer, game.ids.get("Organizer")!)).toEqual({ ok: false, reason: "INVALID_RECIPIENT" });
+
+    expect(await assignSantaRecipient(db, game.gameId, organizer, game.ids.get("Person A")!)).toEqual({ ok: true, completed: false });
+    expect(await removeSantaParticipant(db, game.gameId, organizer, game.second.participantId)).toBe(false);
+    expect(await assignSantaRecipient(db, game.gameId, game.second.userId, game.ids.get("Person A")!)).toEqual({ ok: false, reason: "RECIPIENT_TAKEN" });
+    expect(await assignSantaRecipient(db, game.gameId, game.first.userId, game.ids.get("Person B")!)).toEqual({ ok: true, completed: false });
+    expect(await assignSantaRecipient(db, game.gameId, game.second.userId, game.ids.get("Organizer")!)).toEqual({ ok: true, completed: true });
+
+    const organizerView = await getSantaGameView(db, game.gameId, organizer);
+    const firstView = await getSantaGameView(db, game.gameId, game.first.userId);
+    expect(organizerView?.game.status).toBe("drawn");
+    expect(organizerView?.recipient?.displayName).toBe("Person A");
+    expect(firstView?.recipient?.displayName).toBe("Person B");
+    expect(organizerView?.participants.every((participant) => !("recipient" in participant))).toBe(true);
+  });
+
+  test("lets a participant correct a pair before the game is completed", async () => {
+    const game = await externalGame();
+    expect(await assignSantaRecipient(db, game.gameId, organizer, game.ids.get("Person A")!)).toEqual({ ok: true, completed: false });
+    expect(await assignSantaRecipient(db, game.gameId, organizer, game.ids.get("Person B")!)).toEqual({ ok: true, completed: false });
+    expect((await getSantaGameView(db, game.gameId, organizer))?.recipient?.displayName).toBe("Person B");
   });
 });
 
