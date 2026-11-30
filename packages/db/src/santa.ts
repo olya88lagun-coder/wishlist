@@ -16,9 +16,9 @@ import { createWishlist } from "./wishlists";
 
 export type SantaGameStatus = "open" | "drawn";
 export type SantaGameView = {
-  game: { id: string; title: string; budgetText: string; exchangeDate: string; status: SantaGameStatus; joinCode: string | null };
+  game: { id: string; title: string; budgetText: string; exchangeDate: string; status: SantaGameStatus; assignmentMode: "automatic" | "external"; joinCode: string | null };
   isOrganizer: boolean;
-  me: { participantId: string; wishlistId: string | null; wishlistSlug: string | null };
+  me: { participantId: string; recipientParticipantId: string | null; wishlistId: string | null; wishlistSlug: string | null };
   participants: { id: string; displayName: string; itemCount: number; signedIn: boolean }[];
   recipient: { displayName: string; wishlistSlug: string | null } | null;
 };
@@ -69,7 +69,7 @@ export async function createAnonymousUser(db: Database, displayName: string): Pr
 export async function createSantaGame(
   db: Database,
   organizerId: string,
-  input: { title: string; budgetText: string; exchangeDate: string; organizerName: string },
+  input: { title: string; budgetText: string; exchangeDate: string; organizerName: string; assignmentMode?: "automatic" | "external" },
 ): Promise<{ ok: true; gameId: string; joinCode: string } | { ok: false; reason: "INVALID" | "LIMIT" | "ANONYMOUS_ORGANIZER" }> {
   const title = input.title.trim();
   const budgetText = input.budgetText.trim();
@@ -83,10 +83,43 @@ export async function createSantaGame(
 
   return db.transaction(async (tx) => {
     const joinCode = newToken();
-    const [game] = await tx.insert(santaGames).values({ organizerId, title, budgetText, exchangeDate: input.exchangeDate, joinCode }).returning({ id: santaGames.id });
+    const [game] = await tx.insert(santaGames).values({ organizerId, title, budgetText, exchangeDate: input.exchangeDate, joinCode, assignmentMode: input.assignmentMode ?? "automatic" }).returning({ id: santaGames.id });
     const wishlistId = await createSantaWishlist(tx, organizerId, title, input.exchangeDate);
     await tx.insert(santaParticipants).values({ gameId: game!.id, userId: organizerId, wishlistId, displayName: name });
     return { ok: true as const, gameId: game!.id, joinCode };
+  });
+}
+
+export async function assignSantaRecipient(
+  db: Database,
+  gameId: string,
+  userId: string,
+  recipientParticipantId: string,
+): Promise<{ ok: true; completed: boolean } | { ok: false; reason: "NOT_FOUND" | "NOT_PARTICIPANT" | "WRONG_MODE" | "ALREADY_ASSIGNED" | "INVALID_RECIPIENT" | "RECIPIENT_TAKEN" | "TOO_FEW" }> {
+  if (!isUuid(gameId) || !isUuid(recipientParticipantId)) return { ok: false, reason: "NOT_FOUND" };
+  return db.transaction(async (tx) => {
+    const game = await lockGame(tx, eq(santaGames.id, gameId));
+    if (!game) return { ok: false as const, reason: "NOT_FOUND" as const };
+    if (game.assignmentMode !== "external") return { ok: false as const, reason: "WRONG_MODE" as const };
+    if (game.status !== "open") return { ok: false as const, reason: "ALREADY_ASSIGNED" as const };
+    const [giver] = await tx.select({ id: santaParticipants.id, recipientId: santaParticipants.recipientParticipantId })
+      .from(santaParticipants).where(and(eq(santaParticipants.gameId, gameId), eq(santaParticipants.userId, userId)));
+    if (!giver) return { ok: false as const, reason: "NOT_PARTICIPANT" as const };
+    if (giver.recipientId === recipientParticipantId) return { ok: true as const, completed: false };
+    const [recipient] = await tx.select({ id: santaParticipants.id }).from(santaParticipants)
+      .where(and(eq(santaParticipants.gameId, gameId), eq(santaParticipants.id, recipientParticipantId)));
+    if (!recipient || recipient.id === giver.id) return { ok: false as const, reason: "INVALID_RECIPIENT" as const };
+    const [claimed] = await tx.select({ id: santaParticipants.id }).from(santaParticipants)
+      .where(and(eq(santaParticipants.gameId, gameId), eq(santaParticipants.recipientParticipantId, recipientParticipantId), sql`${santaParticipants.id} <> ${giver.id}`));
+    if (claimed) return { ok: false as const, reason: "RECIPIENT_TAKEN" as const };
+    const [totals] = await tx.select({ all: count(), assigned: sql<number>`count(${santaParticipants.recipientParticipantId})::int` })
+      .from(santaParticipants).where(eq(santaParticipants.gameId, gameId));
+    if ((totals?.all ?? 0) < SANTA_MIN_PARTICIPANTS) return { ok: false as const, reason: "TOO_FEW" as const };
+    const total = totals!.all;
+    const completed = Number(totals!.assigned) + (giver.recipientId ? 0 : 1) === total;
+    await tx.update(santaParticipants).set({ recipientParticipantId, recoveryTokenHash: null }).where(eq(santaParticipants.id, giver.id));
+    if (completed) await tx.update(santaGames).set({ status: "drawn", drawnAt: new Date() }).where(eq(santaGames.id, gameId));
+    return { ok: true as const, completed };
   });
 }
 
@@ -127,12 +160,13 @@ export async function drawSantaGame(
   gameId: string,
   organizerId: string,
   random: Random = randomInt,
-): Promise<{ ok: true } | { ok: false; reason: "NOT_FOUND" | "NOT_ORGANIZER" | "ALREADY_DRAWN" | "TOO_FEW" }> {
+): Promise<{ ok: true } | { ok: false; reason: "NOT_FOUND" | "NOT_ORGANIZER" | "ALREADY_DRAWN" | "TOO_FEW" | "WRONG_MODE" }> {
   if (!isUuid(gameId)) return { ok: false, reason: "NOT_FOUND" };
   return db.transaction(async (tx) => {
     const game = await lockGame(tx, eq(santaGames.id, gameId));
     if (!game) return { ok: false as const, reason: "NOT_FOUND" as const };
     if (game.organizerId !== organizerId) return { ok: false as const, reason: "NOT_ORGANIZER" as const };
+    if (game.assignmentMode !== "automatic") return { ok: false as const, reason: "WRONG_MODE" as const };
     if (game.status !== "open") return { ok: false as const, reason: "ALREADY_DRAWN" as const };
     const order = await tx.select({ id: santaParticipants.id }).from(santaParticipants)
       .where(eq(santaParticipants.gameId, gameId)).orderBy(asc(santaParticipants.createdAt), asc(santaParticipants.id));
@@ -153,6 +187,11 @@ export async function removeSantaParticipant(db: Database, gameId: string, organ
   return db.transaction(async (tx) => {
     const game = await lockGame(tx, eq(santaGames.id, gameId));
     if (!game || game.organizerId !== organizerId || game.status !== "open") return false;
+    if (game.assignmentMode === "external") {
+      const [assigned] = await tx.select({ total: count() }).from(santaParticipants)
+        .where(and(eq(santaParticipants.gameId, gameId), sql`${santaParticipants.recipientParticipantId} is not null`));
+      if ((assigned?.total ?? 0) > 0) return false;
+    }
     const deleted = await tx.delete(santaParticipants)
       .where(and(eq(santaParticipants.id, participantId), eq(santaParticipants.gameId, gameId), sql`${santaParticipants.userId} <> ${organizerId}`))
       .returning({ id: santaParticipants.id });
@@ -219,9 +258,9 @@ export async function getSantaGameView(db: Database, gameId: string, userId: str
   const recipient = me.recipientParticipantId ? rows.find((r) => r.id === me.recipientParticipantId) : undefined;
 
   return {
-    game: { id: game.id, title: game.title, budgetText: game.budgetText, exchangeDate: game.exchangeDate, status: game.status, joinCode: isOrganizer ? game.joinCode : null },
+    game: { id: game.id, title: game.title, budgetText: game.budgetText, exchangeDate: game.exchangeDate, status: game.status, assignmentMode: game.assignmentMode, joinCode: isOrganizer ? game.joinCode : null },
     isOrganizer,
-    me: { participantId: me.id, wishlistId: me.wishlistId, wishlistSlug: mine.slug },
+    me: { participantId: me.id, recipientParticipantId: me.recipientParticipantId, wishlistId: me.wishlistId, wishlistSlug: mine.slug },
     participants: rows.map((r) => ({ id: r.id, displayName: r.displayName, itemCount: r.itemCount, signedIn: signedIn.has(r.userId) })),
     recipient: recipient ? { displayName: recipient.displayName, wishlistSlug: recipient.slug } : null,
   };

@@ -8,6 +8,7 @@ export const audienceEnum = pgEnum("wishlist_audience", ["adult", "child"]);
 export const parseStatusEnum = pgEnum("parse_status", ["pending", "ok", "partial", "failed"]);
 export const reservationStatusEnum = pgEnum("reservation_status", ["active", "cancelled"]);
 export const santaGameStatusEnum = pgEnum("santa_game_status", ["open", "drawn"]);
+export const santaAssignmentModeEnum = pgEnum("santa_assignment_mode", ["automatic", "external"]);
 
 export type AuthProvider = (typeof authProviderEnum.enumValues)[number];
 export type ItemParseStatus = (typeof parseStatusEnum.enumValues)[number];
@@ -259,6 +260,7 @@ export const santaGames = pgTable(
     budgetText: text("budget_text").notNull(),
     exchangeDate: date("exchange_date", { mode: "string" }).notNull(),
     joinCode: text("join_code").notNull().unique(),
+    assignmentMode: santaAssignmentModeEnum("assignment_mode").notNull().default("automatic"),
     status: santaGameStatusEnum("status").notNull().default("open"),
     drawnAt: timestamp("drawn_at", { withTimezone: true }),
     createdAt: createdAt(),
