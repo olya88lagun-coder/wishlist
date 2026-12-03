@@ -6,7 +6,7 @@ import { getEnv } from "@/server/env";
 import { readViewer } from "@/server/viewer";
 import { CopyLinkField } from "../CopyLinkField";
 import { SantaCover, SantaFacts, SantaFrame } from "../SantaPresentation";
-import { DrawButton, ParticipantControls, RecipientLink } from "./GameControls";
+import { DeleteGameButton, DrawButton, ParticipantControls, RecipientLink } from "./GameControls";
 import { RecipientReveal } from "./RecipientReveal";
 import { ExternalRecipientForm } from "./ExternalRecipientForm";
 
@@ -115,6 +115,16 @@ export default async function SantaGamePage({ params }: Props) {
         {isOrganizer && open && game.assignmentMode === "automatic" && <DrawButton gameId={game.id} participants={participants.length} />}
         {game.assignmentMode === "external" && open && <p className="santa-note">Результат жеребьёвки появится у каждого участника после того, как он укажет свою пару.</p>}
       </section>
+
+      {isOrganizer && (
+        <section className="santa-paper santa-management" aria-label="Удаление игры">
+          <div>
+            <h2>Игра создана по ошибке?</h2>
+            <p className="santa-note">Удалите игру, если она больше не нужна. Списки желаний участников сохранятся.</p>
+          </div>
+          <DeleteGameButton gameId={game.id} title={game.title} />
+        </section>
+      )}
     </SantaFrame>
   );
 }

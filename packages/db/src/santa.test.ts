@@ -7,15 +7,17 @@ import {
   createAnonymousUser,
   createSantaGame,
   deleteExpiredSantaData,
+  deleteSantaGame,
   drawSantaGame,
   getSantaGameView,
+  getSantaJoinInfo,
   issueRecoveryToken,
   joinSantaGame,
   listSantaGamesForUser,
   redeemSantaToken,
   removeSantaParticipant,
 } from "./santa";
-import { authIdentities, santaGames, santaParticipants, users, wishlists } from "./schema";
+import { authIdentities, items, santaGames, santaParticipants, users, wishlists } from "./schema";
 import { createTestDb } from "./testing";
 import type { Database } from "./types";
 
@@ -257,6 +259,65 @@ describe("removeSantaParticipant", () => {
   });
 });
 
+describe("deleteSantaGame", () => {
+  test.each([false, true])("organizer deletes the game and invalidates links, preserving wishes (drawn: %s)", async (drawn) => {
+    const { gameId, joinCode } = await newGame();
+    const petya = await joinAnonymous(joinCode, "Петя");
+    await joinAnonymous(joinCode, "Аня");
+    const view = await getSantaGameView(db, gameId, petya.userId);
+    await addItem(db, petya.userId, view!.me.wishlistId!, { title: "Книга", sourceUrl: null, priceKopecks: null, note: null, isMustHave: false });
+    const recovery = await issueRecoveryToken(db, gameId, organizer, petya.participantId);
+    if (drawn) await drawSantaGame(db, gameId, organizer);
+    const otherGame = await newGame();
+
+    expect(await deleteSantaGame(db, gameId, organizer)).toBe(true);
+    expect(await getSantaGameView(db, gameId, organizer)).toBeNull();
+    expect(await getSantaJoinInfo(db, joinCode)).toBeNull();
+    expect(await redeemSantaToken(db, petya.personalToken!)).toBeNull();
+    expect(await redeemSantaToken(db, recovery!)).toBeNull();
+    expect(await db.select().from(santaParticipants).where(eq(santaParticipants.gameId, gameId))).toEqual([]);
+    expect(await db.select().from(wishlists).where(eq(wishlists.id, view!.me.wishlistId!))).toHaveLength(1);
+    expect(await db.select().from(items).where(eq(items.wishlistId, view!.me.wishlistId!))).toHaveLength(1);
+    expect(await db.select().from(users).where(eq(users.id, petya.userId))).toHaveLength(1);
+    expect(await getSantaGameView(db, otherGame.gameId, organizer)).not.toBeNull();
+    expect(await listSantaGamesForUser(db, organizer)).toHaveLength(1);
+    expect(await joinSantaGame(db, joinCode, petya.userId, "Петя")).toEqual({ ok: false, reason: "NOT_FOUND" });
+  });
+
+  test("a participant and an outsider cannot delete another organizer's game", async () => {
+    const { gameId, joinCode } = await newGame();
+    const petya = await joinAnonymous(joinCode, "Петя");
+    const outsider = await identifiedUser("Другой", "999");
+    expect(await deleteSantaGame(db, gameId, petya.userId)).toBe(false);
+    expect(await deleteSantaGame(db, gameId, outsider)).toBe(false);
+    expect(await getSantaGameView(db, gameId, organizer)).not.toBeNull();
+  });
+
+  test("invalid, unknown and already deleted games are refused", async () => {
+    expect(await deleteSantaGame(db, "bad-id", organizer)).toBe(false);
+    expect(await deleteSantaGame(db, crypto.randomUUID(), organizer)).toBe(false);
+    const { gameId } = await newGame();
+    expect(await deleteSantaGame(db, gameId, organizer)).toBe(true);
+    expect(await deleteSantaGame(db, gameId, organizer)).toBe(false);
+  });
+
+  test("deleting a future game does not let maintenance erase an older guest's preserved wishlist", async () => {
+    const { gameId, joinCode } = await newGame();
+    const petya = await joinAnonymous(joinCode, "Петя");
+    const view = await getSantaGameView(db, gameId, petya.userId);
+    const oldGame = await createSantaGame(db, organizer, { title: "Прошлый год", budgetText: "", exchangeDate: "2026-01-01", organizerName: "Оля" });
+    if (!oldGame.ok) throw new Error(oldGame.reason);
+    await joinSantaGame(db, oldGame.joinCode, petya.userId, "Петя");
+    await db.update(users).set({ createdAt: new Date("2026-01-01T00:00:00Z") }).where(eq(users.id, petya.userId));
+    await deleteSantaGame(db, gameId, organizer);
+    expect(await deleteExpiredSantaData(db, "2026-12-03")).toEqual({ users: 0, games: 1 });
+    expect(await db.select().from(users).where(eq(users.id, petya.userId))).toHaveLength(1);
+    expect(await db.select().from(wishlists).where(eq(wishlists.id, view!.me.wishlistId!))).toHaveLength(1);
+    // Сохраняется существующий срок хранения: 60 дней после даты события.
+    expect(await deleteExpiredSantaData(db, "2027-02-24")).toEqual({ users: 1, games: 0 });
+  });
+});
+
 describe("deleteExpiredSantaData", () => {
   test("cleanup removes old anonymous users and games but keeps users with an identity and recent games", async () => {
     const old = await createSantaGame(db, organizer, { title: "Прошлый год", budgetText: "", exchangeDate: "2026-01-01", organizerName: "Оля" });
@@ -286,6 +347,7 @@ test("cleanup removes an anonymous participant removed from the game once the re
   await db.update(users).set({ createdAt: new Date("2026-01-01T00:00:00Z") }).where(eq(users.id, petya.userId));
 
   expect(await deleteExpiredSantaData(db, "2026-03-02")).toEqual({ users: 0, games: 0 });
-  expect(await deleteExpiredSantaData(db, "2026-03-03")).toEqual({ users: 1, games: 0 });
+  expect(await deleteExpiredSantaData(db, "2026-03-03")).toEqual({ users: 0, games: 0 });
+  expect(await deleteExpiredSantaData(db, "2027-02-24")).toEqual({ users: 1, games: 1 });
   expect(await db.select().from(users).where(eq(users.id, petya.userId))).toHaveLength(0);
 });
