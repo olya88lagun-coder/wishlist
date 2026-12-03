@@ -5,7 +5,25 @@ import { useState, useTransition } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { playSantaDraw } from "@/lib/santa-draw";
 import { CopyLinkField } from "../CopyLinkField";
-import { drawSantaGameAction, issueRecoveryLinkAction, removeSantaParticipantAction } from "../actions";
+import { deleteSantaGameAction, drawSantaGameAction, issueRecoveryLinkAction, removeSantaParticipantAction } from "../actions";
+
+export function DeleteGameButton({ gameId, title }: { gameId: string; title: string }) {
+  const [pending, start] = useTransition();
+  const [message, setMessage] = useState<string | null>(null);
+  return (
+    <div>
+      <button type="button" className="link-button link-button--danger" disabled={pending} onClick={() => {
+        if (!window.confirm(`Удалить игру «${title}»? Участники потеряют доступ к игре и её парам. Списки желаний участников сохранятся. Восстановить игру будет нельзя.`)) return;
+        setMessage(null);
+        start(async () => {
+          const result = await deleteSantaGameAction(gameId);
+          setMessage(result.message);
+        });
+      }}>{pending ? "Удаляем…" : "Удалить игру"}</button>
+      {message && <p className="error" role="alert">{message}</p>}
+    </div>
+  );
+}
 
 export function DrawButton({ gameId, participants }: { gameId: string; participants: number }) {
   const [pending, start] = useTransition();

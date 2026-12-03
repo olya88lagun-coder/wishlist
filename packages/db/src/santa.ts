@@ -199,6 +199,17 @@ export async function removeSantaParticipant(db: Database, gameId: string, organ
   });
 }
 
+export async function deleteSantaGame(db: Database, gameId: string, organizerId: string): Promise<boolean> {
+  if (!isUuid(gameId)) return false;
+  return db.transaction(async (tx) => {
+    const game = await lockGame(tx, eq(santaGames.id, gameId));
+    if (!game || game.organizerId !== organizerId) return false;
+    // Участники, пары и токены удаляются каскадно. Профили и вишлисты остаются у владельцев.
+    await tx.delete(santaGames).where(eq(santaGames.id, gameId));
+    return true;
+  });
+}
+
 export async function issueRecoveryToken(db: Database, gameId: string, organizerId: string, participantId: string): Promise<string | null> {
   if (!isUuid(gameId) || !isUuid(participantId)) return null;
   return db.transaction(async (tx) => {
@@ -328,13 +339,17 @@ export async function deleteExpiredSantaData(db: Database, today: string): Promi
       sql`exists (select 1 from ${santaParticipants} where ${santaParticipants.userId} = ${users.id})`,
       sql`not exists (select 1 from ${santaParticipants} join ${santaGames} on ${santaGames.id} = ${santaParticipants.gameId}
         where ${santaParticipants.userId} = ${users.id} and not ${expired})`,
+      sql`not exists (select 1 from ${wishlists} where ${wishlists.ownerId} = ${users.id}
+        and (${wishlists.eventDate} + ${SANTA_RETENTION_DAYS}::int) >= ${today}::date)`,
     )).returning({ id: users.id });
-    // Анонимный участник, которого организатор удалил из игры: игр нет, отсчитываем срок от создания профиля
+    // После удаления игры вишлисты остаются: срок хранения не должен закончиться до их события.
     const orphans = await tx.delete(users).where(and(
       eq(users.isAnonymous, true),
       sql`not exists (select 1 from ${authIdentities} where ${authIdentities.userId} = ${users.id})`,
       sql`not exists (select 1 from ${santaParticipants} where ${santaParticipants.userId} = ${users.id})`,
-      sql`(${users.createdAt}::date + ${SANTA_RETENTION_DAYS}::int) < ${today}::date`,
+      sql`(greatest(${users.createdAt}::date,
+        (select max(${wishlists.eventDate}) from ${wishlists} where ${wishlists.ownerId} = ${users.id}))
+        + ${SANTA_RETENTION_DAYS}::int) < ${today}::date`,
     )).returning({ id: users.id });
     const deletedGames = await tx.delete(santaGames).where(expired).returning({ id: santaGames.id });
     return { users: deletedUsers.length + orphans.length, games: deletedGames.length };

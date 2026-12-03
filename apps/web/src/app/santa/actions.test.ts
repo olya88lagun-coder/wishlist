@@ -27,7 +27,7 @@ vi.mock("@/server/viewer", () => ({
 
 import { recordCompletion } from "@/server/analytics-completion";
 import { SESSION_COOKIE } from "@/server/http";
-import { drawSantaGameAction, joinSantaGameAction } from "./actions";
+import { deleteSantaGameAction, drawSantaGameAction, joinSantaGameAction } from "./actions";
 import { initialSantaJoinState } from "./join-state";
 
 let organizer: string;
@@ -87,5 +87,24 @@ describe("drawSantaGameAction", () => {
   test("draw by non-organizer is refused", async () => {
     currentUserId = (await upsertUserFromIdentity(db, { provider: "vk", providerUserId: "9", displayName: "Аня", avatarUrl: null })).id;
     expect(await drawSantaGameAction(gameId)).toEqual({ ok: false, message: expect.any(String) });
+  });
+});
+
+describe("deleteSantaGameAction", () => {
+  test("requires login and leaves the game intact", async () => {
+    await expect(deleteSantaGameAction(gameId)).rejects.toThrow("redirect:/login");
+    expect(await getSantaGameView(db, gameId, organizer)).not.toBeNull();
+  });
+
+  test("refuses deletion by another user", async () => {
+    currentUserId = (await upsertUserFromIdentity(db, { provider: "vk", providerUserId: "9", displayName: "Аня", avatarUrl: null })).id;
+    expect(await deleteSantaGameAction(gameId)).toEqual({ ok: false, message: expect.any(String) });
+    expect(await getSantaGameView(db, gameId, organizer)).not.toBeNull();
+  });
+
+  test("organizer deletes the game and returns to lists", async () => {
+    currentUserId = organizer;
+    await expect(deleteSantaGameAction(gameId)).rejects.toThrow("redirect:/lists");
+    expect(await getSantaGameView(db, gameId, organizer)).toBeNull();
   });
 });

@@ -4,6 +4,7 @@ import { signSession } from "@wishlist/core";
 import {
   createAnonymousUser,
   createSantaGame,
+  deleteSantaGame,
   assignSantaRecipient,
   discardAnonymousUser,
   drawSantaGame,
@@ -120,6 +121,15 @@ export async function removeSantaParticipantAction(gameId: string, participantId
   const removed = await removeSantaParticipant(getDb(), gameId, user.id, participantId);
   if (removed) revalidatePath(`/santa/${gameId}`);
   return removed;
+}
+
+export async function deleteSantaGameAction(gameId: string): Promise<{ ok: false; message: string }> {
+  const user = await requireUser();
+  const deleted = await deleteSantaGame(getDb(), gameId, user.id);
+  if (!deleted) return { ok: false, message: "Игра не найдена или у вас нет права её удалить." };
+  revalidatePath("/lists");
+  revalidatePath(`/santa/${gameId}`);
+  redirect("/lists");
 }
 
 export async function issueRecoveryLinkAction(gameId: string, participantId: string): Promise<string | null> {
