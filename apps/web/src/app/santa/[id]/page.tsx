@@ -9,6 +9,7 @@ import { SantaCover, SantaFacts, SantaFrame } from "../SantaPresentation";
 import { DeleteGameButton, DrawButton, ParticipantControls, RecipientLink } from "./GameControls";
 import { RecipientReveal } from "./RecipientReveal";
 import { ExternalRecipientForm } from "./ExternalRecipientForm";
+import { SantaWishlistLink } from "./SantaWishlistLink";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Тайный Санта" };
@@ -76,8 +77,8 @@ export default async function SantaGamePage({ params }: Props) {
           <h2>Что вы хотите получить?</h2>
           {me.wishlistId ? (
             <>
-              <p className="santa-note">Добавьте подарки, чтобы вашему Санте было проще выбрать.</p>
-              <Link className="button button--ghost" href={`/lists/${me.wishlistId}`}>Мой список желаний</Link>
+              <p className="santa-note">Добавьте несколько желаний — так вашему Санте будет проще выбрать подарок, который вас порадует.</p>
+              <SantaWishlistLink href={`/lists/${me.wishlistId}`} signedIn={user.providers.length > 0} />
             </>
           ) : <p className="santa-note">У вас нет списка для этой игры.</p>}
         </section>

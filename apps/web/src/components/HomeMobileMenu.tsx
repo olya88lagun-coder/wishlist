@@ -47,7 +47,7 @@ export function HomeMobileMenu({ signedIn }: { signedIn: boolean }) {
         }}
       >
         <Link href={signedIn ? "/lists" : "/login"}>{signedIn ? "Мои списки" : "Войти"}</Link>
-        <Link href={signedIn ? "/me" : "/login"}>{signedIn ? "Профиль" : "Создать список"}</Link>
+        <Link href={signedIn ? "/me" : "/login?returnTo=%2Flists"}>{signedIn ? "Профиль" : "Создать список"}</Link>
         <Link href="/gifts">Подобрать подарок</Link>
         <a href="#collections-title">Подборки подарков</a>
         <Link href="/articles">Статьи</Link>

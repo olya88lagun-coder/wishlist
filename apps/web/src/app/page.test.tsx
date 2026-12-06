@@ -138,7 +138,7 @@ describe("Home", () => {
     expect(html.indexOf('id="final-title"')).toBeGreaterThan(html.indexOf('id="faq"'));
     expect(final).toContain("Собрать в Telegram");
     expect(final).toContain("Собрать на сайте");
-    expect(html).toMatch(/<a[^>]*class="home-sticky-create"[^>]*href="\/login"[^>]*>Создать список/);
+    expect(html).toMatch(/<a[^>]*class="home-sticky-create"[^>]*href="\/login\?returnTo=%2Flists"[^>]*>Создать список/);
   });
 
   test("sends interests to /gifts from the dedicated AI finder section", async () => {
