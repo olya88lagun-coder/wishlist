@@ -101,3 +101,11 @@ test("a birthday list never shows the Ded Moroz letter card", async () => {
   vi.mocked(getDesignAccess).mockResolvedValue({ theme: "journal", children: false, invitation: false, newYear: false, letter: false, celebration: false });
   expect(renderToStaticMarkup(await OwnerListPage({ params: Promise.resolve({ id: "list-1" }) }))).not.toContain("Ответ от Деда Мороза");
 });
+
+test("the wishes editor has its own heading, character count and visibility note", async () => {
+  vi.mocked(getDesignAccess).mockResolvedValue({ theme: "journal", children: false, invitation: false, newYear: false, letter: false, celebration: false });
+  const html = renderToStaticMarkup(await OwnerListPage({ params: Promise.resolve({ id: "list-1" }) }));
+  expect(html).toMatch(/<h2[^>]*id="gift-wishes-title"[^>]*><label[^>]*>Пожелания к подаркам/);
+  expect(html).toContain("0 / 600");
+  expect(html).toContain("Видно всем, у кого есть ссылка на список.");
+});
