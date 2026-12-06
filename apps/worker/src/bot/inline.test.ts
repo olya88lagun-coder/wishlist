@@ -12,6 +12,7 @@ const summary = (over: Partial<WishlistSummary>): WishlistSummary => ({
   audience: null,
   eventDate: "2026-10-08",
   slug: "AbCdEfGhIj",
+  giftWishes: null,
   itemCount: 3,
   ...over,
 });

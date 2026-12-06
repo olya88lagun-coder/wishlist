@@ -16,6 +16,7 @@ export type WishlistSummary = {
   audience: WishlistAudience | null;
   eventDate: string | null;
   slug: string;
+  giftWishes: string | null;
   itemCount: number;
 };
 
@@ -28,6 +29,7 @@ const summaryColumns = {
   audience: wishlists.audience,
   eventDate: wishlists.eventDate,
   slug: wishlists.slug,
+  giftWishes: wishlists.giftWishes,
   itemCount: sql<number>`count(${items.id})::int`,
 };
 
@@ -52,7 +54,7 @@ export async function createWishlist(
       const [row] = await db
         .insert(wishlists)
         .values({ ownerId, title: input.title, occasion: input.occasion, audience: input.audience ?? null, eventDate: input.eventDate, slug: generateSlug() })
-        .returning({ id: wishlists.id, title: wishlists.title, occasion: wishlists.occasion, audience: wishlists.audience, eventDate: wishlists.eventDate, slug: wishlists.slug });
+        .returning({ id: wishlists.id, title: wishlists.title, occasion: wishlists.occasion, audience: wishlists.audience, eventDate: wishlists.eventDate, slug: wishlists.slug, giftWishes: wishlists.giftWishes });
       return { ok: true, wishlist: { ...row!, itemCount: 0 } };
     } catch (error) {
       if (!isUniqueViolation(error) || attempt >= SLUG_ATTEMPTS) throw error;
@@ -78,6 +80,18 @@ export async function updateWishlist(db: Database, ownerId: string, wishlistId: 
     .where(and(eq(wishlists.id, wishlistId), eq(wishlists.ownerId, ownerId)))
     .returning({ id: wishlists.id });
   return updated.length > 0;
+}
+
+// Возвращаем slug только после записи владельцем, чтобы обновить его гостевую страницу.
+export async function updateWishlistGiftWishes(
+  db: Database, ownerId: string, wishlistId: string, giftWishes: string | null,
+): Promise<string | null> {
+  if (!isUuid(wishlistId)) return null;
+  const [row] = await db.update(wishlists)
+    .set({ giftWishes })
+    .where(and(eq(wishlists.id, wishlistId), eq(wishlists.ownerId, ownerId)))
+    .returning({ slug: wishlists.slug });
+  return row?.slug ?? null;
 }
 
 export async function deleteWishlist(db: Database, ownerId: string, wishlistId: string): Promise<boolean> {

@@ -22,7 +22,7 @@ export type PublicItemView = {
 };
 
 export type PublicWishlistView = {
-  wishlist: { id: string; title: string; occasion: WishlistOccasion; eventDate: string | null; slug: string };
+  wishlist: { id: string; title: string; occasion: WishlistOccasion; eventDate: string | null; slug: string; giftWishes: string | null };
   ownerName: string;
   isOwner: boolean;
   items: PublicItemView[];
@@ -43,6 +43,7 @@ export async function getPublicWishlist(db: Database, slug: string, viewer: View
       occasion: wishlists.occasion,
       eventDate: wishlists.eventDate,
       slug: wishlists.slug,
+      giftWishes: wishlists.giftWishes,
       ownerId: wishlists.ownerId,
       ownerDisplayName: users.displayName,
       surpriseMode: users.surpriseMode,
@@ -91,7 +92,7 @@ export async function getPublicWishlist(db: Database, slug: string, viewer: View
   });
 
   return {
-    wishlist: { id: header.id, title: header.title, occasion: header.occasion, eventDate: header.eventDate, slug: header.slug },
+    wishlist: { id: header.id, title: header.title, occasion: header.occasion, eventDate: header.eventDate, slug: header.slug, giftWishes: header.giftWishes },
     ownerName: firstName(header.ownerDisplayName),
     isOwner,
     items: publicItems,

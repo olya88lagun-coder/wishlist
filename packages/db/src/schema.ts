@@ -55,6 +55,7 @@ export const wishlists = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     ownerId: uuid("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
+    giftWishes: text("gift_wishes"),
     occasion: occasionEnum("occasion").notNull().default("birthday"),
     audience: audienceEnum("audience"),
     eventDate: date("event_date", { mode: "string" }),
