@@ -5,7 +5,7 @@ import { OG_TITLE_MAX, ogModel } from "./og-model";
 const NOW = new Date("2026-10-01T09:00:00Z");
 
 const view = (over: Partial<PublicWishlistView> = {}): Pick<PublicWishlistView, "wishlist" | "ownerName" | "items"> => ({
-  wishlist: { id: "w1", title: "Маше 30", occasion: "birthday", eventDate: "2026-10-08", slug: "AbCdEfGhIj" },
+  wishlist: { id: "w1", title: "Маше 30", occasion: "birthday", eventDate: "2026-10-08", slug: "AbCdEfGhIj", giftWishes: null },
   ownerName: "Маша",
   items: [],
   ...over,

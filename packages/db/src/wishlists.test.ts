@@ -2,10 +2,11 @@ import { isValidSlug } from "@wishlist/core";
 import { beforeEach, describe, expect, test } from "vitest";
 import { MAX_WISHLISTS_PER_USER } from "./limits";
 import { items } from "./schema";
+import { getPublicWishlist } from "./public-view";
 import { createTestDb } from "./testing";
 import { createUserFixture } from "./test-fixtures";
 import type { Database } from "./types";
-import { createWishlist, deleteWishlist, getOwnedWishlist, listWishlistsForOwner, updateWishlist } from "./wishlists";
+import { createWishlist, deleteWishlist, getOwnedWishlist, listWishlistsForOwner, updateWishlist, updateWishlistGiftWishes } from "./wishlists";
 
 let db: Database;
 let owner: string;
@@ -95,4 +96,18 @@ describe("ownership", () => {
     expect(await updateWishlist(db, owner, "../../etc", input)).toBe(false);
     expect(await deleteWishlist(db, owner, "1")).toBe(false);
   });
+});
+
+test("only the owner can save and clear wishes, and guests see them even without gifts", async () => {
+  const list = await created();
+  const guest = { userId: stranger, guestToken: null };
+  const note = "Люблю чай.\nОбойдёмся без сладкого.";
+  expect(await updateWishlistGiftWishes(db, stranger, list.id, "Чужой текст")).toBeNull();
+  expect((await getPublicWishlist(db, list.slug, guest))?.wishlist.giftWishes).toBeNull();
+  expect(await updateWishlistGiftWishes(db, owner, list.id, note)).toBe(list.slug);
+  await updateWishlist(db, owner, list.id, { ...input, title: "Новый заголовок" });
+  expect(await getOwnedWishlist(db, owner, list.id)).toMatchObject({ giftWishes: note, itemCount: 0 });
+  expect(await getPublicWishlist(db, list.slug, guest)).toMatchObject({ wishlist: { giftWishes: note }, items: [] });
+  expect(await updateWishlistGiftWishes(db, owner, list.id, null)).toBe(list.slug);
+  expect((await getPublicWishlist(db, list.slug, guest))?.wishlist.giftWishes).toBeNull();
 });

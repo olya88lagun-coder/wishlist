@@ -20,7 +20,7 @@ import PublicWishlistPage from "./page";
 
 function wishlist(status: PublicWishlistView["items"][number]["status"], isOwner = false): PublicWishlistView {
   return {
-    wishlist: { id: "test-list", title: "Тестовый праздник", occasion: "birthday", eventDate: null, slug: "abcdefghij" },
+    wishlist: { id: "test-list", title: "Тестовый праздник", occasion: "birthday", eventDate: null, slug: "abcdefghij", giftWishes: null },
     ownerName: "Тестовый владелец",
     isOwner,
     items: [{
@@ -94,4 +94,34 @@ test("does not invite the owner to create another list while viewing their own g
   vi.mocked(getPublicWishlist).mockResolvedValue(wishlist("free", true));
   const html = renderToStaticMarkup(await PublicWishlistPage({ params: Promise.resolve({ slug: "abcdefghij" }) }));
   expect(html).not.toContain('aria-label="Свой вишлист"');
+});
+
+test("renders text-only wishes instead of the empty state on a shared list", async () => {
+  const view = wishlist("free");
+  vi.mocked(getPublicWishlist).mockResolvedValue({
+    ...view, items: [], wishlist: { ...view.wishlist, giftWishes: "Люблю чай.\nМожно выбрать любой сорт." },
+  } as PublicWishlistView);
+  const html = renderToStaticMarkup(await PublicWishlistPage({ params: Promise.resolve({ slug: "abcdefghij" }) }));
+  expect(html).toContain("Люблю чай.");
+  expect(html).toContain("Можно выбрать любой сорт.");
+  expect(html).not.toContain("Пока пусто");
+  expect(html).not.toContain("Я подарю");
+});
+
+test("keeps the wishes above gifts and renders the text literally", async () => {
+  const view = wishlist("free");
+  vi.mocked(getPublicWishlist).mockResolvedValue({
+    ...view, wishlist: { ...view.wishlist, giftWishes: "<b>Люблю книги</b>" },
+  } as PublicWishlistView);
+  const html = renderToStaticMarkup(await PublicWishlistPage({ params: Promise.resolve({ slug: "abcdefghij" }) }));
+  expect(html).toContain("&lt;b&gt;Люблю книги&lt;/b&gt;");
+  expect(html.indexOf("Люблю книги")).toBeLessThan(html.indexOf('aria-label="Подарки"'));
+  expect(html).toContain("Я подарю");
+});
+
+test("retains the empty state if a list has neither wishes nor gifts", async () => {
+  vi.mocked(getPublicWishlist).mockResolvedValue({ ...wishlist("free"), items: [] });
+  const html = renderToStaticMarkup(await PublicWishlistPage({ params: Promise.resolve({ slug: "abcdefghij" }) }));
+  expect(html).toContain("Пока пусто");
+  expect(html).not.toContain('id="gift-wishes-heading"');
 });

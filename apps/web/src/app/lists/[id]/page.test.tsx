@@ -7,7 +7,7 @@ vi.mock("@/server/db", () => ({ getDb: vi.fn() }));
 vi.mock("@/server/viewer", () => ({ requireUser: vi.fn().mockResolvedValue({ id: "owner-1" }) }));
 vi.mock("@/server/env", () => ({ getEnv: () => ({ APP_URL: "http://localhost:3000", S3_PUBLIC_BASE_URL: undefined }) }));
 vi.mock("next/navigation", () => ({ notFound: vi.fn(), useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock("./actions", () => ({ updateListAction: vi.fn(), deleteListAction: vi.fn(), addItemAction: vi.fn(), updateItemAction: vi.fn(), deleteItemAction: vi.fn(), themeInterestAction: vi.fn() }));
+vi.mock("./actions", () => ({ updateListAction: vi.fn(), updateGiftWishesAction: vi.fn(), deleteListAction: vi.fn(), addItemAction: vi.fn(), updateItemAction: vi.fn(), deleteItemAction: vi.fn(), themeInterestAction: vi.fn() }));
 
 import OwnerListPage from "./page";
 

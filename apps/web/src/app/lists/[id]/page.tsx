@@ -22,6 +22,7 @@ import { ConfirmButton } from "./ConfirmButton";
 import { DesignPromo } from "./DesignPromo";
 import { DedMorozPromo } from "./DedMorozPromo";
 import { ItemEditor } from "./ItemEditor";
+import { GiftWishesForm } from "./GiftWishesForm";
 import { ListSettings } from "./ListSettings";
 import { RenameButton } from "./RenameButton";
 import { parseHint } from "./parse-hint";
@@ -56,7 +57,7 @@ export default async function OwnerListPage({ params }: { params: Promise<{ id: 
   const starters = items.length < 3 ? starterIdeas(wishlist.occasion, items.map((item) => item.title)) : [];
   const pendingCount = items.filter((item) => item.parseStatus === "pending").length;
   const giftCountText = items.length === 0
-    ? "Пока без подарков — добавьте первое желание."
+    ? (wishlist.giftWishes ? "В списке есть пожелания текстом." : "Добавьте подарок или напишите пожелания текстом.")
     : `${items.length} ${items.length === 1 ? "подарок" : items.length < 5 ? "подарка" : "подарков"} в вашем списке.`;
 
   return (
@@ -104,11 +105,14 @@ export default async function OwnerListPage({ params }: { params: Promise<{ id: 
         </div>
       </section>
 
-      {items.length === 0 ? (
+      <GiftWishesForm key={wishlist.id} wishlistId={wishlist.id} giftWishes={wishlist.giftWishes} />
+
+      {items.length === 0 && !wishlist.giftWishes && (
         <div className="owner-empty">
           <EmptyState title="Здесь будут подарки" text="Вставьте ссылку из любого магазина — название, фото и цену подтянем сами." />
         </div>
-      ) : (
+      )}
+      {items.length > 0 && (
         <section className="owner-gifts" aria-labelledby="owner-gifts-title">
           <div className="owner-section-heading">
             <div>

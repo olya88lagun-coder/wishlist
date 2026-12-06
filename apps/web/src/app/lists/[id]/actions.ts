@@ -1,12 +1,13 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { addItem, deleteItem, deleteWishlist, FEATURE_THEMES, registerInterest, updateItem, updateWishlist } from "@wishlist/db";
+import { addItem, deleteItem, deleteWishlist, FEATURE_THEMES, registerInterest, updateItem, updateWishlist, updateWishlistGiftWishes } from "@wishlist/db";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/server/db";
 import { parseItemForm, parseWishlistForm } from "@/server/forms";
 import { enqueueNotify, enqueueParse } from "@/server/queue";
+import { parseGiftWishes } from "./gift-wishes";
 import { editLimiter } from "@/server/rate-limit";
 import { clientKey, requireUser } from "@/server/viewer";
 import { errorState, type FormState, formValues, LIMIT_MESSAGES, successState } from "../form-state";
@@ -25,6 +26,18 @@ export async function updateListAction(wishlistId: string, _prev: FormState, for
   if (!(await updateWishlist(getDb(), user.id, wishlistId, parsed.value))) return errorState({}, LIMIT_MESSAGES.notFound, formValues(form));
   revalidatePath(`/lists/${wishlistId}`);
   return successState("Сохранено");
+}
+
+export async function updateGiftWishesAction(wishlistId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const { user, allowed } = await authorizedOwner();
+  if (!allowed) return errorState({}, LIMIT_MESSAGES.rate);
+  const parsed = parseGiftWishes(form.get("giftWishes"));
+  if (!parsed.ok) return errorState({ giftWishes: parsed.error });
+  const slug = await updateWishlistGiftWishes(getDb(), user.id, wishlistId, parsed.value);
+  if (!slug) return errorState({}, LIMIT_MESSAGES.notFound);
+  revalidatePath(`/lists/${wishlistId}`);
+  revalidatePath(`/${slug}`);
+  return successState(parsed.value === null ? "Пожелания удалены" : "Пожелания сохранены");
 }
 
 export async function deleteListAction(wishlistId: string): Promise<void> {

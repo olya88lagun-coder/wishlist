@@ -81,6 +81,13 @@ export default async function PublicWishlistPage({ params }: Props) {
       </div>
       <h1 className="display">{wishlist.title}</h1></>}
 
+      {wishlist.giftWishes && (
+        <section className="panel wishlist-gift-wishes" aria-labelledby="gift-wishes-heading">
+          <h2 id="gift-wishes-heading">Пожелания к подаркам</h2>
+          <p>{wishlist.giftWishes}</p>
+        </section>
+      )}
+
       {!isOwner && !reservedSomething && <GuestCtaShortcut signedIn={user !== null} />}
 
       {isOwner && (
@@ -94,7 +101,7 @@ export default async function PublicWishlistPage({ params }: Props) {
       )}
 
       {items.length === 0 ? (
-        <EmptyState title="Пока пусто" text={`${ownerName} ещё не добавил(а) подарки. Загляните позже.`} />
+        !wishlist.giftWishes && <EmptyState title="Пока пусто" text={`${ownerName} ещё не добавил(а) подарки. Загляните позже.`} />
       ) : (
         <>
         <section className="grid" aria-label="Подарки">

@@ -945,3 +945,8 @@ body { background-image: radial-gradient(60vmax 40vmax at 10% -5%, rgb(255 190 1
 .gift-idea-icon--tools, .gift-idea-icon--wallet { --icon-ink: #4f5359; --icon-bg: #e8e9eb; }
 @media (prefers-color-scheme: dark) { .gift-idea-icon { background: color-mix(in srgb, var(--icon-ink) 35%, #2c2c2a); color: var(--icon-bg); } }
 .gift-idea__head .gift-idea-icon { margin-bottom: 6px; }
+
+.wishlist-gift-wishes { margin-block: 20px; }
+.wishlist-gift-wishes h2 { margin: 0 0 8px; font-size: 1.125rem; }
+.wishlist-gift-wishes p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.owner-gift-wishes { margin-block: 20px; }
