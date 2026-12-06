@@ -34,7 +34,11 @@ test("an owner shares text-only wishes, then edits and clears them", async ({ pa
     await expect(visitor.getByRole("button", { name: "Я подарю" })).toHaveCount(0);
     await expect(visitor.getByRole("textbox", { name: "Пожелания к подаркам" })).toHaveCount(0);
 
-    await text.fill("Лучше сертификат в книжный.");
+    await page.bringToFront();
+    const edited = "Лучше сертификат в книжный.";
+    await text.fill(edited);
+    await expect(page.getByRole("region", { name: "Пожелания к подаркам" }).getByText(`${edited.length} / 600`, { exact: true })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Пожелания сохранены" })).toHaveCount(0);
     await save.click();
     await expect(page.getByRole("status").filter({ hasText: "Пожелания сохранены" })).toBeVisible();
     await visitor.reload();

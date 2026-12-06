@@ -1,0 +1,103 @@
+.note {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.68fr);
+  gap: clamp(20px, 4vw, 52px);
+  margin-block: 24px;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  background: color-mix(in srgb, var(--card) 84%, var(--paper-deep));
+  color: var(--ink);
+}
+
+.intro,
+.form { min-width: 0; }
+
+.mark {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-deep);
+  color: var(--owner-gold-deep, var(--ink));
+}
+
+.intro h2 {
+  margin: 0;
+  font: 600 clamp(25px, 2.5vw, 34px) / 1.13 var(--font-playfair), Georgia, serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.intro p {
+  max-width: 34ch;
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.42;
+}
+
+.form {
+  display: grid;
+  align-content: start;
+}
+
+.form .textarea {
+  min-height: 100px;
+  padding: 13px 15px;
+  line-height: 1.5;
+}
+
+.form .textarea[aria-invalid="true"] { border-color: var(--danger); }
+
+.counter {
+  justify-self: end;
+  margin: 3px 2px 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 10px;
+}
+
+.visibility {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.visibility svg { flex: none; margin-top: 2px; }
+
+.form .footer :global(.button) {
+  width: auto;
+  min-height: 44px;
+  margin-inline-start: auto;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.message { margin: 8px 0 0; }
+
+@media (max-width: 740px) {
+  .note { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .intro p { max-width: 55ch; margin-top: 7px; }
+  .mark { width: 32px; height: 32px; margin-bottom: 7px; }
+  .mark svg { width: 17px; height: 17px; }
+  .footer { align-items: stretch; flex-direction: column; }
+  .form .footer :global(.button) { width: 100%; margin-inline-start: 0; }
+}
