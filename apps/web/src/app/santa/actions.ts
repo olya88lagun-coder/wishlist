@@ -56,6 +56,7 @@ export async function createSantaGameAction(_prev: FormState, form: FormData): P
     return errorState({}, message, formValues(form));
   }
   await recordCompletion({ event: "santa_created", params: {} });
+  await recordCompletion({ event: "wishlist_created", params: { source: "santa" } });
   redirect(`/santa/${created.gameId}`);
 }
 
@@ -96,7 +97,10 @@ export async function joinSantaGameAction(code: string, _prev: SantaJoinState, f
     return joinError(JOIN_ERRORS[joined.reason]);
   }
   if (!user) (await cookies()).set(SESSION_COOKIE, await signSession(userId, getEnv().SESSION_SECRET), sessionCookieOptions());
-  if (!joined.alreadyJoined) await recordCompletion({ event: "santa_joined", params: { signed_in: Boolean(user && user.providers.length > 0) } });
+  if (!joined.alreadyJoined) {
+    await recordCompletion({ event: "santa_joined", params: { signed_in: Boolean(user && user.providers.length > 0) } });
+    await recordCompletion({ event: "wishlist_created", params: { source: "santa" } });
+  }
   if (!joined.personalToken) redirect(`/santa/${joined.gameId}`);
   // Личную ссылку показываем один раз: в базе хранится только её хэш
   const personalLink = new URL(`/santa/me/${joined.personalToken}`, getEnv().APP_URL).toString();

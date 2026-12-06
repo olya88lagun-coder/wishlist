@@ -62,6 +62,7 @@ describe("joinSantaGameAction", () => {
     expect(user).toMatchObject({ displayName: "Петя", isAnonymous: true });
     expect(await getSantaGameView(db, gameId, claims!.userId)).not.toBeNull();
     expect(recordCompletion).toHaveBeenCalledWith({ event: "santa_joined", params: { signed_in: false } });
+    expect(recordCompletion).toHaveBeenCalledWith({ event: "wishlist_created", params: { source: "santa" } });
   });
 
   test("a rejected join does not leave an anonymous user behind", async () => {

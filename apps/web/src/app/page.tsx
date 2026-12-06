@@ -246,7 +246,7 @@ export default async function Home() {
         </nav>
         <div className="home-header__actions">
           {signedIn ? <Link className="home-login" href="/me">Профиль</Link> : <Link className="home-login" href="/login">Войти</Link>}
-          <Link className="home-create" href={signedIn ? "/lists" : "/login"}>{signedIn ? "Мои списки" : "Создать список"}</Link>
+          <Link className="home-create" href={signedIn ? "/lists" : "/login?returnTo=%2Flists"}>{signedIn ? "Мои списки" : "Создать список"}</Link>
           <HomeMobileMenu signedIn={signedIn} />
         </div>
       </header>

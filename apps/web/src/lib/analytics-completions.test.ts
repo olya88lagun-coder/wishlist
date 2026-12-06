@@ -29,12 +29,13 @@ test("a completion survives different server and browser clocks", () => {
 });
 
 test("consumes auth and list completions once and preserves the session cookie", () => {
-  for (const cookie of [completionCookie({ event: "auth_completed", params: { provider: "vk" } }), completionCookie({ event: "wishlist_created", params: { source: "finder" } })]) jar.set(cookie.name, encodeURIComponent(cookie.value));
+  for (const cookie of [completionCookie({ event: "auth_completed", params: { provider: "vk" } }), completionCookie({ event: "wishlist_created", params: { source: "finder" } }), completionCookie({ event: "wishlist_created", params: { source: "santa" } })]) jar.set(cookie.name, encodeURIComponent(cookie.value));
   collectAnalyticsCompletions();
   collectAnalyticsCompletions();
-  expect(trackEvent).toHaveBeenCalledTimes(2);
+  expect(trackEvent).toHaveBeenCalledTimes(3);
   expect(trackEvent).toHaveBeenNthCalledWith(1, "auth_completed", { provider: "vk" });
   expect(trackEvent).toHaveBeenNthCalledWith(2, "wishlist_created", { source: "finder" });
+  expect(trackEvent).toHaveBeenNthCalledWith(3, "wishlist_created", { source: "santa" });
   expect(jar).toEqual(new Map([["wl_session", "dummy-session"]]));
 });
 test("completion cookie expires in five minutes and contains only event metadata", () => {

@@ -4,7 +4,7 @@ import { COMPLETION_COOKIE_PREFIX, COMPLETION_MAX_AGE_SECONDS } from "@/lib/anal
 
 type Completion =
   | { event: "auth_completed"; params: { provider: "telegram" | "vk" | "telegram_miniapp"; source?: "santa" } }
-  | { event: "wishlist_created"; params: { source: "finder" | "direct" } }
+  | { event: "wishlist_created"; params: { source: "finder" | "direct" | "santa" } }
   | { event: "santa_created"; params: Record<string, never> }
   | { event: "santa_joined"; params: { signed_in: boolean } }
   | { event: "santa_drawn"; params: Record<string, never> };
