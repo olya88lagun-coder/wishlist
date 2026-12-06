@@ -4,7 +4,7 @@ import { GUEST_START_PAYLOAD, startLinks } from "./start-links";
 test("visitors without an account can start in Telegram or on the site", () => {
   expect(startLinks("my_wish_list1_bot", false)).toEqual([
     { id: "telegram", label: "Собрать в Telegram", href: `https://t.me/my_wish_list1_bot?start=${GUEST_START_PAYLOAD}`, external: true },
-    { id: "site", label: "Собрать на сайте", href: "/login", external: false },
+    { id: "site", label: "Собрать на сайте", href: "/login?returnTo=%2Flists", external: false },
   ]);
 });
 

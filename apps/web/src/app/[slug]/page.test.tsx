@@ -51,7 +51,7 @@ test("shows one invitation before the gifts only when this guest has a reservati
 
   expect(html.match(/aria-label="Свой вишлист"/g)).toHaveLength(1);
   expect(html.indexOf('aria-label="Свой вишлист"')).toBeLessThan(html.indexOf('aria-label="Подарки"'));
-  expect(html).toContain('href="/login"');
+  expect(html).toContain('href="/login?returnTo=%2Flists"');
   expect(html).toContain("Создать свой список");
   expect(html).toContain("Снять бронь");
 });
