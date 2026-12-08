@@ -69,6 +69,8 @@ describe("commissionStoreForIdea", () => {
     expect(commissionStoreForIdea({ name: "Роман", query: "роман подарочное издание" }, ENABLED)).toBe("chitaigorod");
     expect(commissionStoreForIdea({ name: "Плед в дорогу", query: "плед в поездку" }, ENABLED)).toBe("ormatek");
     expect(commissionStoreForIdea({ name: "Наушники для дороги", query: "наушники для поездки" }, ENABLED)).toBe("mts");
+    expect(commissionStoreForIdea({ name: "Книга о путешествии", query: "книга о поездке" }, ENABLED)).toBe("chitaigorod");
+    expect(commissionStoreForIdea({ name: "Наушники про дорогу", query: "наушники про поездку" }, ENABLED)).toBe("mts");
     expect(commissionStoreForIdea({ name: "Годовой абонемент", query: "абонемент в фитнес клуб" }, ENABLED)).toBeNull();
     expect(commissionStoreForIdea({ name: "Брелок или держатель для наушников", query: "брелок кожаный" }, ENABLED)).toBe("aliexpress");
     expect(commissionStoreForIdea({ name: "Ароматический диффузор или свеча", query: "ароматический диффузор для дома" }, ENABLED)).toBe("aliexpress");

@@ -72,11 +72,12 @@ function isShortTrip(words: readonly string[]): boolean {
   return words.some((word) => word === "тур" || word === "тура" || word === "туру" || word === "туром" || word === "туре" || word === "туры" || word === "туров" || word === "турам" || word === "турами" || word === "турах");
 }
 
-// «поездка на лыжах» — сама поездка. «плед в поездку» — вещь для дороги.
+// «поездка на лыжах» — сама поездка. «плед в поездку» и «книга о поездке» — вещь.
+// Предлог берётся только отдельным словом, чтобы «окна» не считалось «на».
 function isTheTrip(query: string): boolean {
   const text = query.toLowerCase().replaceAll("ё", "е");
   if (!/(?:^|[^\p{L}])поездк/u.test(text)) return false;
-  return !/(?:для|в|на|к|перед|после)\s+поездк/u.test(text);
+  return !/(?:^|[^\p{L}])(?:для|во|в|на|ко|к|перед|после|об|о|про)\s+поездк/u.test(text);
 }
 
 function fits(store: string, idea: IdeaForRouting, enabled: readonly string[]): boolean {
