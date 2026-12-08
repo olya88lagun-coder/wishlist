@@ -15,7 +15,7 @@ const EXPERIENCE_TERMS = [
   ["мастер", "класс"], ["на", "заказ"], ["гравиров"], ["фотокниг"],
 ];
 const BOOK_TERMS = [
-  ["книг"], ["роман"], ["комикс"], ["манг"], ["энциклопед"], ["раскраск"], ["ежедневник"], ["блокнот"], ["пазл"], ["канцеляр"],
+  ["книг"], ["комикс"], ["манг"], ["энциклопед"], ["раскраск"], ["ежедневник"], ["блокнот"], ["пазл"], ["канцеляр"],
   ["настольн", "игр"],
 ];
 const SPORT_TERMS = [
@@ -62,9 +62,21 @@ function isFootball(words: readonly string[]): boolean {
   return words.some((word) => word.startsWith("футбол") && !word.startsWith("футболк") && !word.startsWith("футболоч"));
 }
 
+// «роман» — книга. «романтическая» — нет.
+function isNovel(words: readonly string[]): boolean {
+  return words.some((word) => (word === "роман" || word.startsWith("роман")) && !word.startsWith("романти"));
+}
+
 // «тур на выходные» — поездка. «турбо», «турник» и «туризм» — нет.
 function isShortTrip(words: readonly string[]): boolean {
   return words.some((word) => word === "тур" || word === "тура" || word === "туру" || word === "туром" || word === "туре" || word === "туры" || word === "туров" || word === "турам" || word === "турами" || word === "турах");
+}
+
+// «поездка на лыжах» — сама поездка. «плед в поездку» — вещь для дороги.
+function isTheTrip(query: string): boolean {
+  const text = query.toLowerCase().replaceAll("ё", "е");
+  if (!/(?:^|[^\p{L}])поездк/u.test(text)) return false;
+  return !/(?:для|в|на|к|перед|после)\s+поездк/u.test(text);
 }
 
 function fits(store: string, idea: IdeaForRouting, enabled: readonly string[]): boolean {
@@ -77,9 +89,9 @@ export function commissionStoreForIdea(idea: IdeaForRouting, enabled: readonly s
   const queryWords = tokens(idea.query);
   const candidates: CommissionStore[] = [];
 
-  if (hasTerm(queryWords, EXPERIENCE_TERMS) || isShortTrip(queryWords)) return null;
+  if (hasTerm(queryWords, EXPERIENCE_TERMS) || isShortTrip(queryWords) || isTheTrip(idea.query)) return null;
   if (hasTerm(queryWords, [["электронн", "книг"]])) candidates.push("mts");
-  else if (hasTerm(queryWords, BOOK_TERMS)) candidates.push("chitaigorod");
+  else if (hasTerm(queryWords, BOOK_TERMS) || isNovel(queryWords)) candidates.push("chitaigorod");
   if (hasTerm(queryWords, SPORT_TERMS) || isFootball(queryWords)) candidates.push("sportmaster");
   if (hasTerm(queryWords, FASHION_TERMS)) candidates.push("lamoda");
   if (hasTerm(queryWords, PERFUME_TERMS)) candidates.push("deparfum");
@@ -89,8 +101,6 @@ export function commissionStoreForIdea(idea: IdeaForRouting, enabled: readonly s
   if (hasTerm(queryWords, GADGET_TERMS)) candidates.push("mts");
   // «подушка на стул» — это не постельная принадлежность Ormatek
   if (hasTerm(queryWords, SLEEP_TERMS) && !hasTerm(queryWords, [["стул"], ["кресл"]])) candidates.push("ormatek");
-  // «плед в поездку» — вещь. «поездка на выходные» без вещи — не товар магазина.
-  if (candidates.length === 0 && hasTerm(queryWords, [["поездк"]])) return null;
   candidates.push("aliexpress");
 
   for (const store of candidates) {
