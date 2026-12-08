@@ -25,12 +25,26 @@ const AFFILIATE_ENV_BY_STORE: Record<string, string> = {
   ormatek: "AFFILIATE_ORMATEK_TEMPLATE",
   letual: "AFFILIATE_LETUAL_TEMPLATE",
   sela: "AFFILIATE_SELA_TEMPLATE",
+  restore: "AFFILIATE_RESTORE_TEMPLATE",
   other: "AFFILIATE_OTHER_TEMPLATE",
 };
 
-function readTemplate(envName: string | undefined): string | undefined {
-  const value = envName ? process.env[envName]?.trim() : undefined;
-  return value || undefined;
+// Публичные deeplink площадки MyWishList (Admitad, id 3008039). erid — маркер рекламы.
+// Непустая переменная окружения заменяет эту строку. Tefal и SUNLIGHT сюда не входят: их шаблоны не проверены.
+const DEFAULT_AFFILIATE_TEMPLATES: Partial<Record<string, string>> = {
+  lamoda: "https://giiuz.com/g/3f2779c2d4b11d9eb1b34e8640d77b/?erid=F7NfYUJRWmqqH7eNuaVh&ulp={url}",
+  sportmaster: "https://iatjw.com/g/ih21ujqkwfb11d9eb1b3b09e931874/?erid=25H8d7vbP8SRTvFafQupqm&ulp={url}",
+  chitaigorod: "https://kjuzv.com/g/q6gfnfvsq0b11d9eb1b3a804937a48/?erid=MvGzQC98w3Z1gMq1kx5ACoy5&ulp={url}",
+  deparfum: "https://ujhjj.com/g/qiqwpsjogqb11d9eb1b3bb1652b9cd/?erid=2bL9aMPo2e49hMef4rrTkdaLKn&ulp={url}",
+  restore: "https://kdbov.com/g/eff06bcc62b11d9eb1b32c9175ee84/?erid=25H8d7vbP8SRTvFZm1hsVL&ulp={url}",
+  mts: "https://zejcl.com/g/eca1415c7db11d9eb1b31ebfd6fcfa/?erid=F7NfYUJRWmqqH7eNuash&ulp={url}",
+  aliexpress: "https://rzekl.com/g/1e8d114494b11d9eb1b316525dc3e8/?ulp={url}",
+};
+
+function readTemplate(envName: string | undefined, store?: string | null): string | undefined {
+  const fromEnv = envName ? process.env[envName]?.trim() : undefined;
+  if (fromEnv) return fromEnv;
+  return store ? DEFAULT_AFFILIATE_TEMPLATES[store] : undefined;
 }
 
 function applyTemplate(template: string, sourceUrl: string): string | null {
@@ -48,7 +62,7 @@ function applyTemplate(template: string, sourceUrl: string): string | null {
 // Для Яндекс Маркета достаточно и необязательного реферального шаблона, если Admitad ещё пуст.
 export function isAffiliateStore(store: string | null): boolean {
   if (!store) return false;
-  if (readTemplate(AFFILIATE_ENV_BY_STORE[store])) return true;
+  if (readTemplate(AFFILIATE_ENV_BY_STORE[store], store)) return true;
   return store === "yandex_market" && Boolean(readTemplate(YANDEX_MARKET_REFERRAL_ENV));
 }
 
@@ -68,7 +82,7 @@ export async function getGoTarget(db: Database, itemId: string): Promise<GoTarge
 export function getAffiliateUrl(sourceUrl: string, store: string | null, context = ""): string {
   if (violatesPartnerRules(store, [sourceUrl, context])) return sourceUrl;
 
-  const admitad = readTemplate(store ? AFFILIATE_ENV_BY_STORE[store] : undefined);
+  const admitad = readTemplate(store ? AFFILIATE_ENV_BY_STORE[store] : undefined, store);
   if (admitad) return applyTemplate(admitad, sourceUrl) ?? sourceUrl;
 
   if (store === "yandex_market") {

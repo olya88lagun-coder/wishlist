@@ -21,8 +21,7 @@ import { PartnerGiftCard } from "../PartnerGiftCard";
 import { ChildrenGiftPage, childrenMetadata } from "../ChildrenGiftPage";
 import { getDb } from "@/server/db";
 import { BrandOfferCards } from "@/components/BrandOfferCards";
-import { extraStoresForIdea } from "@/app/go/store-routing";
-import { affiliateSearchStores, enabledExtraStores } from "@/server/store-routing";
+import { affiliateSearchStores, enabledCommissionStores } from "@/server/store-routing";
 import { readViewer } from "@/server/viewer";
 import "../gift-ideas.css";
 
@@ -935,7 +934,7 @@ export default async function GiftRecipientPage({ params }: { params: Promise<{ 
   const ideas = GIFT_IDEAS[slug];
   const seo = getSeoContent(slug, page);
   const adStores = affiliateSearchStores();
-  const extraStores = enabledExtraStores();
+  const commissionStores = enabledCommissionStores();
   const { user } = await readViewer();
   const wishlists = user ? await listWishlistsForOwner(getDb(), user.id) : [];
   const base = process.env.APP_URL ?? "https://my-wish-list.online";
@@ -1025,7 +1024,7 @@ export default async function GiftRecipientPage({ params }: { params: Promise<{ 
               <h3>{group.title}</h3>
               <ul className="gift-ideas__list">
                 {group.ideas.map((idea) => {
-                  const links = giftIdeaSearchLinks(idea.query, `gifts/${slug}`, extraStoresForIdea(idea, extraStores));
+                  const links = giftIdeaSearchLinks(idea, `gifts/${slug}`, commissionStores);
                   const isAd = links.some((link) => adStores.includes(link.id));
                   return (
                   <li className="gift-idea" key={idea.name}>
@@ -1064,7 +1063,7 @@ export default async function GiftRecipientPage({ params }: { params: Promise<{ 
 
       {slug === "under-3000" ? <PartnerGiftCard /> : null}
 
-      <GiftFinder key={slug} wishlists={wishlists} isAuthenticated={Boolean(user)} adStores={adStores} extraStores={extraStores} initialPerson={page.person} initialBudget={slug.startsWith("under-") ? slug.slice(6) : undefined} initialOccasion={slug} returnPath={`/gifts/${slug}`} />
+      <GiftFinder key={slug} wishlists={wishlists} isAuthenticated={Boolean(user)} adStores={adStores} commissionStores={commissionStores} initialPerson={page.person} initialBudget={slug.startsWith("under-") ? slug.slice(6) : undefined} initialOccasion={slug} returnPath={`/gifts/${slug}`} />
 
       <section className="gifts-page__seo">
         <h2>Идеи подарков: с чего начать</h2>

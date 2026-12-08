@@ -1,5 +1,5 @@
-// Список партнёрских программ сайта. Коды площадок и erid здесь не хранятся:
-// их вписывают в переменные окружения на сервере. Пустая переменная — ссылка идёт в магазин как есть.
+// Список партнёрских программ. У части магазинов deeplink уже лежит в коде
+// (packages/db/src/affiliate.ts) и переменная окружения только заменяет его.
 
 export const YANDEX_MARKET_REFERRAL_ENV = "YANDEX_MARKET_REFERRAL_TEMPLATE";
 
@@ -20,50 +20,50 @@ export const AFFILIATE_OFFERS: readonly AffiliateOffer[] = [
     env: "AFFILIATE_OZON_TEMPLATE",
     store: "ozon",
     title: "Такпродам — Ozon",
-    action: "join",
-    note: "Поиск Ozon на подборках открывается без партнёрской метки. В Admitad подключите программу Такпродам для Ozon, откройте deeplink и в шаблоне замените адрес страницы на {url}. Готовые ссылки takprdm.ru на отдельные товары шаблоном не являются: у каждой свой код.",
+    action: "skip",
+    note: "У Такпродам нет deeplink на страницу поиска. Подборки больше не ведут в поиск Ozon, кроме идей, которым не подошёл ни один магазин с комиссией. Готовые ссылки на отдельные товары остаются.",
   },
   {
     env: "AFFILIATE_WILDBERRIES_TEMPLATE",
     store: "wildberries",
     title: "Такпродам — Wildberries",
-    action: "join",
-    note: "Поиск Wildberries тоже открывается без метки. Нужна программа Такпродам для Wildberries и её deeplink в эту переменную, с {url} вместо адреса страницы.",
+    action: "skip",
+    note: "Поиск Wildberries на подборках заменён магазином, который платит комиссию. Переменную можно не заполнять.",
   },
   {
     env: "AFFILIATE_YANDEX_MARKET_TEMPLATE",
     store: "yandex_market",
     title: "Такпродам — Яндекс Маркет",
-    action: "join",
-    note: "В сентябре 2026 Такпродам запустил Яндекс Маркет. Если в кабинете программа называется отдельно «Яндекс Маркет», подключайте её. Deeplink вставьте сюда. Пока переменная пустая, поиск Маркета открывается напрямую.",
+    action: "skip",
+    note: "Поиск Яндекс Маркета на подборках заменён магазином с комиссией. Свой кабинет Маркета не нужен.",
   },
   {
     env: "AFFILIATE_GOLDAPPLE_TEMPLATE",
     store: "goldapple",
     title: "Золотое Яблоко",
-    action: "join",
-    note: "Подключите программу «Золотое Яблоко» в Admitad и вставьте deeplink. После этого на идеях про парфюм и косметику появится кнопка магазина, а ссылки из вишлистов гостей пойдут через Admitad. Запрещённые бренды программы по-прежнему открываются без метки.",
+    action: "skip",
+    note: "Парфюм и косметика в подборках идут в Де-Парфюм и ЛЭТУАЛЬ. Отдельный оффер Золотого Яблока не нужен.",
   },
   {
     env: "AFFILIATE_ORMATEK_TEMPLATE",
     store: "ormatek",
     title: "Ormatek",
-    action: "join",
-    note: "Карточки уже есть в подборках, но скрыты, пока шаблон пуст. Подключите программу Ormatek и вставьте deeplink.",
+    action: "connected",
+    note: "Шаблон уже лежит в .env на сервере. В код его не копировали. Постельные идеи ведут в поиск Ormatek, когда эта переменная задана.",
   },
   {
     env: "AFFILIATE_LETUAL_TEMPLATE",
     store: "letual",
     title: "ЛЭТУАЛЬ",
-    action: "join",
-    note: "10 ноября 2026 программу уже выбирали в кабинете. Если deeplink ещё не вписан на сервере, впишите его: иначе ссылки гостей на letu.ru идут без комиссии. Запрещённые бренды открываются без метки.",
+    action: "connected",
+    note: "Шаблон уже лежит в .env на сервере. Косметика в подборках ведёт сюда, а если переменная пустая — в Де-Парфюм.",
   },
   {
     env: "AFFILIATE_SELA_TEMPLATE",
     store: "sela",
     title: "Sela",
-    action: "join",
-    note: "10 ноября 2026 программу уже выбирали в кабинете. Если deeplink ещё не вписан на сервере, впишите его: иначе ссылки гостей на sela.ru идут без комиссии. Правила программы в код ещё не перенесены — прочитайте карточку перед включением.",
+    action: "connected",
+    note: "Шаблон уже лежит в .env на сервере. Одежда в подборках ведёт в Lamoda: у неё есть проверенный deeplink в коде.",
   },
   {
     env: "AFFILIATE_CHITAIGOROD_TEMPLATE",
@@ -117,9 +117,16 @@ export const AFFILIATE_OFFERS: readonly AffiliateOffer[] = [
   {
     env: "AFFILIATE_ALIEXPRESS_TEMPLATE",
     store: "aliexpress",
-    title: "AliExpress",
-    action: "skip",
-    note: "Не подключаем: с 17 октября 2026 deeplink этой программы нельзя собирать шаблоном.",
+    title: "AliExpress WW",
+    action: "connected",
+    note: "Deeplink программы AliExpress WW (aliexpress.com) записан в коде. Программу RU&CIS по-прежнему не собираем шаблоном.",
+  },
+  {
+    env: "AFFILIATE_RESTORE_TEMPLATE",
+    store: "restore",
+    title: "re:Store",
+    action: "connected",
+    note: "Deeplink записан в коде. Техника Apple в подборках ведёт в поиск re-store.ru.",
   },
   {
     env: "AFFILIATE_OTHER_TEMPLATE",

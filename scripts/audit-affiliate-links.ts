@@ -7,7 +7,7 @@ const origin = (process.env.SITE_URL ?? "https://my-wish-list.online").replace(/
 const STORE_HOSTS = [
   "ozon.ru", "wildberries.ru", "wb.ru", "market.yandex.ru", "goldapple.ru", "lamoda.ru",
   "chitai-gorod.ru", "aliexpress.ru", "aliexpress.com", "tefal.ru", "krups.ru", "shop.mts.ru",
-  "sportmaster.ru", "de-parfum.ru", "ormatek.com", "letu.ru", "sela.ru",
+  "sportmaster.ru", "de-parfum.ru", "ormatek.com", "letu.ru", "sela.ru", "re-store.ru",
 ];
 
 function hostOf(href: string): string | null {

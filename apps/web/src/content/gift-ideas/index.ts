@@ -5,7 +5,7 @@ import { FAMILY_GIFT_IDEAS } from "./family";
 import { OCCASION_GIFT_IDEAS } from "./occasions";
 import { PEOPLE_GIFT_IDEAS } from "./people";
 import { SPORT_GIFT_IDEAS } from "./sport";
-import type { ExtraStore } from "@/app/go/store-routing";
+import { commissionStoreForIdea, type IdeaForRouting } from "@/app/go/store-routing";
 import { SEARCH_STORES, STORE_LABELS, storeSearchHref } from "@/app/go/store-search";
 import type { GiftIdeasContent } from "./types";
 
@@ -34,10 +34,12 @@ export function giftIdeasCountLabel(content: GiftIdeasContent): string {
   return `${count} ${word}`;
 }
 
-export function giftIdeaSearchLinks(query: string, source: string, extraStores: readonly ExtraStore[] = []) {
-  return [...SEARCH_STORES, ...extraStores].map((store) => ({
+export function giftIdeaSearchLinks(idea: IdeaForRouting, source: string, enabled: readonly string[] = []) {
+  const shop = commissionStoreForIdea(idea, enabled);
+  const stores = shop ? [shop] : SEARCH_STORES;
+  return stores.map((store) => ({
     id: store,
     store: STORE_LABELS[store] ?? store,
-    href: storeSearchHref(store, query, source),
+    href: storeSearchHref(store, idea.query, source),
   }));
 }

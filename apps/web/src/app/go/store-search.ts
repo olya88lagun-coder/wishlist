@@ -7,11 +7,33 @@ const STORE_SEARCH: Record<string, (query: string) => string> = {
   // Дополнительные магазины: показываются только к подходящим идеям и когда для них задан партнёрский шаблон
   chitaigorod: (q) => `https://www.chitai-gorod.ru/search?phrase=${q}`,
   lamoda: (q) => `https://www.lamoda.ru/catalogsearch/result/?q=${q}`,
-  aliexpress: (q) => `https://aliexpress.ru/wholesale?SearchText=${q}`,
-  // Золотое Яблоко: поиск каталога. Кнопка на странице появляется только когда задан партнёрский шаблон,
-  // но сам адрес редирект принимает всегда — иначе /go/search отвечает 400.
+  sportmaster: (q) => `https://www.sportmaster.ru/search/?q=${q}`,
+  // Программа AliExpress WW считает переходы на aliexpress.com, не на aliexpress.ru.
+  aliexpress: (q) => `https://www.aliexpress.com/wholesale?SearchText=${q}`,
+  // У Де-Парфюм нет адреса поиска: на сайте стоит виджет. Ведём в раздел каталога, как в карточках бренда.
+  deparfum: (q) => deparfumCatalog(q),
+  letual: (q) => `https://www.letu.ru/search?Ntt=${q}`,
+  sela: (q) => `https://www.sela.ru/search/?q=${q}`,
+  ormatek: (q) => `https://ormatek.com/search/?q=${q}`,
+  restore: (q) => `https://re-store.ru/search/?q=${q}`,
+  mts: (q) => `https://shop.mts.ru/search/?q=${q}`,
+  // Золотое Яблоко: поиск каталога. Кнопка на странице больше не ставится, но старый адрес не должен отвечать 400.
   goldapple: (q) => `https://goldapple.ru/catalogsearch/result?q=${q}`,
 };
+
+function deparfumCatalog(encodedQuery: string): string {
+  let text = encodedQuery;
+  try {
+    text = decodeURIComponent(encodedQuery);
+  } catch {
+    // оставляем как есть
+  }
+  const query = text.toLowerCase().replaceAll("ё", "е");
+  if (query.includes("муж")) return "https://de-parfum.ru/catalog/muzhskaya-parfyumeriya/";
+  if (query.includes("свеч")) return "https://de-parfum.ru/catalog/aromaticheskie-svechi/";
+  if (query.includes("набор")) return "https://de-parfum.ru/catalog/podarochnye-nabory/";
+  return "https://de-parfum.ru/catalog/zhenskaya-parfyumeriya/";
+}
 
 // Три основных магазина показываем всегда; дополнительные — см. store-routing.ts
 export const SEARCH_STORES = ["ozon", "wildberries", "yandex_market"];
@@ -22,7 +44,14 @@ export const STORE_LABELS: Record<string, string> = {
   yandex_market: "Яндекс Маркет",
   chitaigorod: "Читай-город",
   lamoda: "Lamoda",
+  sportmaster: "Спортмастер",
   aliexpress: "AliExpress",
+  deparfum: "Де-Парфюм",
+  letual: "ЛЭТУАЛЬ",
+  sela: "Sela",
+  ormatek: "Ormatek",
+  restore: "re:Store",
+  mts: "МТС",
   goldapple: "Золотое Яблоко",
 };
 
