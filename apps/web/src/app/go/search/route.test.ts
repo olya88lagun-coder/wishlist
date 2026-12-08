@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { storeSearchUrl } from "../store-search";
 
 vi.mock("@wishlist/db", async () => {
   const actual = await vi.importActual<typeof import("@wishlist/db")>("@wishlist/db");
@@ -51,6 +52,32 @@ describe("GET /go/search", () => {
     expect(ozon.headers.get("location")).toContain("https://ad.example/ozon/?ulp=");
     expect(wb.headers.get("location")).toContain("https://ad.example/wb/?ulp=");
     expect(market.headers.get("location")).toContain("https://ad.example/ym/?ulp=");
+  });
+
+  test("wraps each connected shop search in its default Admitad template", async () => {
+    for (const name of [
+      "AFFILIATE_LAMODA_TEMPLATE", "AFFILIATE_SPORTMASTER_TEMPLATE", "AFFILIATE_CHITAIGOROD_TEMPLATE",
+      "AFFILIATE_DEPARFUM_TEMPLATE", "AFFILIATE_RESTORE_TEMPLATE", "AFFILIATE_MTS_TEMPLATE", "AFFILIATE_ALIEXPRESS_TEMPLATE",
+    ]) delete process.env[name];
+
+    const samples = [
+      ["lamoda", "платье"],
+      ["sportmaster", "мяч"],
+      ["chitaigorod", "книга"],
+      ["deparfum", "парфюмерная вода женская"],
+      ["restore", "iphone"],
+      ["mts", "наушники"],
+      ["aliexpress", "термокружка"],
+    ] as const;
+
+    for (const [store, query] of samples) {
+      const response = await GET(request(store, query));
+      const location = response.headers.get("location") ?? "";
+      const target = storeSearchUrl(store, query);
+      expect(response.status, store).toBe(302);
+      expect(new URL(location).searchParams.get("ulp"), store).toBe(target);
+      expect(location, store).not.toBe(target);
+    }
   });
 
   test("keeps an unknown store on 400", async () => {

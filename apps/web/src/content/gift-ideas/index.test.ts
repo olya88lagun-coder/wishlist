@@ -61,14 +61,16 @@ describe("giftIdeasCountLabel", () => {
   });
 });
 
-test("search links go through the click redirect and keep the source page", () => {
-  const links = giftIdeaSearchLinks("плед & чай", "gifts/for-mom");
-  expect(links.map((link) => link.store)).toEqual(["Ozon", "Wildberries", "Яндекс Маркет"]);
-  for (const link of links) {
-    const url = new URL(link.href, "https://my-wish-list.online");
-    expect(url.pathname).toBe("/go/search");
-    expect(url.searchParams.get("q")).toBe("плед & чай");
-    expect(url.searchParams.get("from")).toBe("gifts/for-mom");
-    expect(["ozon", "wildberries", "yandex_market"]).toContain(url.searchParams.get("store"));
-  }
+test("a blanket search goes to the paying shop, and a certificate stays on the marketplaces", () => {
+  const enabled = ["ormatek", "aliexpress"];
+  const blanket = giftIdeaSearchLinks({ name: "Плед", query: "плед & чай" }, "gifts/for-mom", enabled);
+  expect(blanket.map((link) => link.store)).toEqual(["Ormatek"]);
+  const url = new URL(blanket[0]!.href, "https://my-wish-list.online");
+  expect(url.pathname).toBe("/go/search");
+  expect(url.searchParams.get("store")).toBe("ormatek");
+  expect(url.searchParams.get("q")).toBe("плед & чай");
+  expect(url.searchParams.get("from")).toBe("gifts/for-mom");
+
+  const certificate = giftIdeaSearchLinks({ name: "Сертификат в спа", query: "подарочный сертификат спа" }, "gifts/for-mom", enabled);
+  expect(certificate.map((link) => link.store)).toEqual(["Ozon", "Wildberries", "Яндекс Маркет"]);
 });

@@ -5,7 +5,7 @@ import type { WishlistSummary } from "@wishlist/db";
 import { addGiftToWishlist } from "./actions";
 import { announceGiftAdded } from "./SavedIdeasDock";
 import { trackEvent } from "@/lib/analytics";
-import { type ExtraStore, extraStoresForIdea } from "@/app/go/store-routing";
+import { commissionStoreForIdea } from "@/app/go/store-routing";
 import { SEARCH_STORES, STORE_LABELS, storeSearchHref } from "@/app/go/store-search";
 
 import { FINDER_DRAFT_KEY, readFinderDraft, type GiftIdea as Result } from "./finder-draft";
@@ -27,7 +27,7 @@ function makeIdeas(person: string, occasion: string, interests: string): Result[
   ];
 }
 
-export function GiftFinder({ wishlists, isAuthenticated = false, adStores = [], extraStores = [], initialPerson = "mom", initialBudget = "5000", initialOccasion = "birthday", initialInterests = "", returnPath = "/gifts" }: { wishlists: WishlistSummary[]; isAuthenticated?: boolean; adStores?: readonly string[]; extraStores?: readonly ExtraStore[]; initialPerson?: Person; initialBudget?: string; initialOccasion?: string; initialInterests?: string; returnPath?: string }) {
+export function GiftFinder({ wishlists, isAuthenticated = false, adStores = [], commissionStores = [], initialPerson = "mom", initialBudget = "5000", initialOccasion = "birthday", initialInterests = "", returnPath = "/gifts" }: { wishlists: WishlistSummary[]; isAuthenticated?: boolean; adStores?: readonly string[]; commissionStores?: readonly string[]; initialPerson?: Person; initialBudget?: string; initialOccasion?: string; initialInterests?: string; returnPath?: string }) {
   const [person, setPerson] = useState<Person>(initialPerson);
   const [occasion, setOccasion] = useState(OCCASIONS.some(([value]) => value === initialOccasion) ? initialOccasion : "birthday");
   const [interests, setInterests] = useState(initialInterests);
@@ -236,7 +236,8 @@ export function GiftFinder({ wishlists, isAuthenticated = false, adStores = [], 
           {addError && <p className="error" role="status">{addError}</p>}
           <div className="gift-finder__cards">
             {results.map((result) => {
-              const stores = [...SEARCH_STORES, ...extraStoresForIdea({ name: result.title, query: result.searchQuery, budget: Number(effectiveBudget) || undefined }, extraStores)];
+              const shop = commissionStoreForIdea({ name: result.title, query: result.searchQuery, budget: Number(effectiveBudget) || undefined }, commissionStores);
+              const stores = shop ? [shop] : SEARCH_STORES;
               return (
               <article className="panel gift-card" key={result.title}>
                 <h3>{result.title}</h3>
@@ -263,7 +264,7 @@ export function GiftFinder({ wishlists, isAuthenticated = false, adStores = [], 
               );
             })}
           </div>
-          <p className="muted gift-finder__note">Это идеи подарков, а не конкретные товары. Кнопки откроют поиск по идее в Ozon, Wildberries или Яндекс Маркете; цена и наличие зависят от магазина.</p>
+          <p className="muted gift-finder__note">Это идеи подарков, а не конкретные товары. Кнопка откроет поиск по идее в магазине; цена и наличие зависят от магазина.</p>
         </section>
       )}
     </section>

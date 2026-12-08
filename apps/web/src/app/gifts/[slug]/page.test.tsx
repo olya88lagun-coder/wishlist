@@ -91,40 +91,14 @@ test("offers the disclosed Ozon partner product only on the budget collection", 
   expect(momHtml).not.toContain("takprdm.ru");
 });
 
-test("marks store search links as advertising only when a partner template is configured", async () => {
-  const saved = process.env.AFFILIATE_OZON_TEMPLATE;
-  try {
-    delete process.env.AFFILIATE_OZON_TEMPLATE;
-    const plain = renderToStaticMarkup(await GiftRecipientPage({ params: Promise.resolve({ slug: "for-mom" }) }));
-    expect(plain).not.toContain("Ссылки на магазины партнёрские");
-    expect(plain).toContain("<span>Найти:</span>");
-
-    process.env.AFFILIATE_OZON_TEMPLATE = "https://ad.example/g/CODE/?ulp={url}";
-    const marked = renderToStaticMarkup(await GiftRecipientPage({ params: Promise.resolve({ slug: "for-mom" }) }));
-    expect(marked).not.toContain("Ссылки на магазины партнёрские");
-    expect(marked).toContain('<span class="gift-idea__ad">Реклама · найти:</span>');
-  } finally {
-    if (saved === undefined) delete process.env.AFFILIATE_OZON_TEMPLATE;
-    else process.env.AFFILIATE_OZON_TEMPLATE = saved;
-  }
-});
-
-test("offers Читай-город next to a book idea only after its partner template is configured", async () => {
-  const saved = process.env.AFFILIATE_CHITAIGOROD_TEMPLATE;
-  try {
-    delete process.env.AFFILIATE_CHITAIGOROD_TEMPLATE;
-    const without = renderToStaticMarkup(await GiftRecipientPage({ params: Promise.resolve({ slug: "for-mom" }) }));
-    expect(without).not.toContain("store=chitaigorod");
-
-    process.env.AFFILIATE_CHITAIGOROD_TEMPLATE = "https://ad.example/g/CODE/?ulp={url}";
-    const withTemplate = renderToStaticMarkup(await GiftRecipientPage({ params: Promise.resolve({ slug: "for-mom" }) }));
-    expect(withTemplate).toContain("store=chitaigorod");
-    expect(withTemplate).toContain(">Читай-город</a>");
-    expect(withTemplate).toContain("store=ozon");
-  } finally {
-    if (saved === undefined) delete process.env.AFFILIATE_CHITAIGOROD_TEMPLATE;
-    else process.env.AFFILIATE_CHITAIGOROD_TEMPLATE = saved;
-  }
+test("marks a shop search as advertising and leaves a certificate on the marketplaces without that mark", async () => {
+  const html = renderToStaticMarkup(await GiftRecipientPage({ params: Promise.resolve({ slug: "for-mom" }) }));
+  expect(html).not.toContain("Ссылки на магазины партнёрские");
+  expect(html).toContain('<span class="gift-idea__ad">Реклама · найти:</span>');
+  expect(html).toContain("<span>Найти:</span>");
+  expect(html).toContain("store=deparfum");
+  expect(html).toContain("store=mts");
+  expect(html).not.toContain("store=goldapple");
 });
 
 test("shows brand cards with advertiser details only after the brand template is configured", async () => {
@@ -170,7 +144,7 @@ test("has a books page with its own metadata, ideas and links to the stores", as
   const html = renderToStaticMarkup(await GiftRecipientPage({ params: Promise.resolve({ slug: "books" }) }));
   expect(html).toContain("<h1");
   expect(html).toContain("Книги в подарок");
-  expect(html).toContain("store=ozon");
+  expect(html).toContain("store=chitaigorod");
   expect(html).toContain("Чего лучше не дарить");
 });
 

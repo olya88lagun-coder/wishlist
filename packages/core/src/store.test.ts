@@ -35,6 +35,7 @@ describe("detectStore", () => {
     ["https://www.krups.ru/collection/kofemolki", "krups", "KRUPS"],
     ["https://www.sportmaster.ru/product/12345/", "sportmaster", "Спортмастер"],
     ["https://shop.mts.ru/product/smartfon-1/", "mts", "МТС Shop"],
+    ["https://re-store.ru/search/?q=iphone", "restore", "re:Store"],
     ["https://de-parfum.ru/catalog/podarki/", "deparfum", "Де-Парфюм"],
     ["https://ormatek.com/catalog/podushki/", "ormatek", "Ormatek"],
     ["https://www.ormatek.com/catalog/textile/", "ormatek", "Ormatek"],
