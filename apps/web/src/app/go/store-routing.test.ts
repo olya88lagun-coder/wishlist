@@ -55,6 +55,7 @@ describe("commissionStoreForIdea", () => {
 
   test("does not confuse a t-shirt with football or a power tool with a phone battery", () => {
     expect(commissionStoreForIdea({ name: "Футболка", query: "футболка мужская" }, ENABLED)).toBe("lamoda");
+    expect(commissionStoreForIdea({ name: "Футболочка", query: "футболочка детская" }, ENABLED)).toBe("lamoda");
     expect(commissionStoreForIdea({ name: "Футбольный мяч", query: "футбольный мяч" }, ENABLED)).toBe("sportmaster");
     expect(commissionStoreForIdea({ name: "Аккумуляторная отвёртка", query: "аккумуляторная отвертка" }, ENABLED)).toBe("aliexpress");
     expect(commissionStoreForIdea({ name: "Портативный аккумулятор", query: "повербанк 20000" }, ENABLED)).toBe("mts");
@@ -62,6 +63,9 @@ describe("commissionStoreForIdea", () => {
 
   test("keeps trips and memberships off shop search, and follows the query rather than the title", () => {
     expect(commissionStoreForIdea({ name: "Поездка на несколько дней", query: "тур на выходные" }, ENABLED)).toBeNull();
+    expect(commissionStoreForIdea({ name: "Поездка на выходные", query: "поездка на выходные" }, ENABLED)).toBeNull();
+    expect(commissionStoreForIdea({ name: "Плед в дорогу", query: "плед в поездку" }, ENABLED)).toBe("ormatek");
+    expect(commissionStoreForIdea({ name: "Наушники для дороги", query: "наушники для поездки" }, ENABLED)).toBe("mts");
     expect(commissionStoreForIdea({ name: "Годовой абонемент", query: "абонемент в фитнес клуб" }, ENABLED)).toBeNull();
     expect(commissionStoreForIdea({ name: "Брелок или держатель для наушников", query: "брелок кожаный" }, ENABLED)).toBe("aliexpress");
     expect(commissionStoreForIdea({ name: "Ароматический диффузор или свеча", query: "ароматический диффузор для дома" }, ENABLED)).toBe("aliexpress");

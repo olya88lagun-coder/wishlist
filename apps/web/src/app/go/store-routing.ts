@@ -11,7 +11,7 @@ export type IdeaForRouting = { name: string; query: string; price?: string; budg
 
 const EXPERIENCE_TERMS = [
   ["сертификат"], ["подписк"], ["билет"], ["фотосесс"], ["картинг"], ["отель"], ["пополнен"],
-  ["абонемент"], ["поездк"],
+  ["абонемент"],
   ["мастер", "класс"], ["на", "заказ"], ["гравиров"], ["фотокниг"],
 ];
 const BOOK_TERMS = [
@@ -24,7 +24,7 @@ const SPORT_TERMS = [
   ["бокс"], ["плаван"], ["велосипед"], ["походн"], ["бег"],
 ];
 const FASHION_TERMS = [
-  ["плать"], ["юбк"], ["блуз"], ["рубашк"], ["футболк"], ["свитер"], ["кардиган"], ["джемпер"], ["худи"], ["толстовк"],
+  ["плать"], ["юбк"], ["блуз"], ["рубашк"], ["футболк"], ["футболоч"], ["свитер"], ["кардиган"], ["джемпер"], ["худи"], ["толстовк"],
   ["джинс"], ["брюк"], ["пальто"], ["куртк"], ["пуховик"], ["кроссовк"], ["ботинк"], ["туфл"], ["сапог"], ["сумк"], ["рюкзак"],
   ["шарф"], ["платок"], ["платк"], ["перчатк"], ["ремень"], ["ремн"], ["кошелек"], ["кошельк"], ["картхолдер"], ["шапк"], ["пижам"], ["халат"],
   ["носк"], ["тапочк"], ["шаль"], ["жилет"], ["косметичк"], ["костюм"],
@@ -57,9 +57,9 @@ function hasTerm(words: readonly string[], terms: readonly (readonly string[])[]
   return terms.some((term) => words.some((_, start) => term.every((stem, offset) => words[start + offset]?.startsWith(stem))));
 }
 
-// «футбол» и «футбольный» — спорт, «футболка» — одежда. Общий префикс «футбол» их не различает.
+// «футбол» и «футбольный» — спорт. «футболка» и «футболочка» — одежда.
 function isFootball(words: readonly string[]): boolean {
-  return words.some((word) => word.startsWith("футбол") && !word.startsWith("футболк"));
+  return words.some((word) => word.startsWith("футбол") && !word.startsWith("футболк") && !word.startsWith("футболоч"));
 }
 
 // «тур на выходные» — поездка. «турбо», «турник» и «туризм» — нет.
@@ -89,6 +89,8 @@ export function commissionStoreForIdea(idea: IdeaForRouting, enabled: readonly s
   if (hasTerm(queryWords, GADGET_TERMS)) candidates.push("mts");
   // «подушка на стул» — это не постельная принадлежность Ormatek
   if (hasTerm(queryWords, SLEEP_TERMS) && !hasTerm(queryWords, [["стул"], ["кресл"]])) candidates.push("ormatek");
+  // «плед в поездку» — вещь. «поездка на выходные» без вещи — не товар магазина.
+  if (candidates.length === 0 && hasTerm(queryWords, [["поездк"]])) return null;
   candidates.push("aliexpress");
 
   for (const store of candidates) {
