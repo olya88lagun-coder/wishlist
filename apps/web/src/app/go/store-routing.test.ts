@@ -53,6 +53,30 @@ describe("commissionStoreForIdea", () => {
     expect(commissionStoreForIdea({ name: "Кулон с гравировкой", query: "кулон с гравировкой" }, ENABLED)).toBeNull();
   });
 
+  test("does not confuse a t-shirt with football or a power tool with a phone battery", () => {
+    expect(commissionStoreForIdea({ name: "Футболка", query: "футболка мужская" }, ENABLED)).toBe("lamoda");
+    expect(commissionStoreForIdea({ name: "Футболочка", query: "футболочка детская" }, ENABLED)).toBe("lamoda");
+    expect(commissionStoreForIdea({ name: "Футбольный мяч", query: "футбольный мяч" }, ENABLED)).toBe("sportmaster");
+    expect(commissionStoreForIdea({ name: "Аккумуляторная отвёртка", query: "аккумуляторная отвертка" }, ENABLED)).toBe("aliexpress");
+    expect(commissionStoreForIdea({ name: "Портативный аккумулятор", query: "повербанк 20000" }, ENABLED)).toBe("mts");
+  });
+
+  test("keeps trips and memberships off shop search, and follows the query rather than the title", () => {
+    expect(commissionStoreForIdea({ name: "Поездка на несколько дней", query: "тур на выходные" }, ENABLED)).toBeNull();
+    expect(commissionStoreForIdea({ name: "Поездка на выходные", query: "поездка на выходные" }, ENABLED)).toBeNull();
+    expect(commissionStoreForIdea({ name: "Поездка на лыжах", query: "поездка на лыжах" }, ENABLED)).toBeNull();
+    expect(commissionStoreForIdea({ name: "Романтическая поездка", query: "романтическая поездка" }, ENABLED)).toBeNull();
+    expect(commissionStoreForIdea({ name: "Роман", query: "роман подарочное издание" }, ENABLED)).toBe("chitaigorod");
+    expect(commissionStoreForIdea({ name: "Плед в дорогу", query: "плед в поездку" }, ENABLED)).toBe("ormatek");
+    expect(commissionStoreForIdea({ name: "Наушники для дороги", query: "наушники для поездки" }, ENABLED)).toBe("mts");
+    expect(commissionStoreForIdea({ name: "Книга о путешествии", query: "книга о поездке" }, ENABLED)).toBe("chitaigorod");
+    expect(commissionStoreForIdea({ name: "Наушники про дорогу", query: "наушники про поездку" }, ENABLED)).toBe("mts");
+    expect(commissionStoreForIdea({ name: "Годовой абонемент", query: "абонемент в фитнес клуб" }, ENABLED)).toBeNull();
+    expect(commissionStoreForIdea({ name: "Брелок или держатель для наушников", query: "брелок кожаный" }, ENABLED)).toBe("aliexpress");
+    expect(commissionStoreForIdea({ name: "Ароматический диффузор или свеча", query: "ароматический диффузор для дома" }, ENABLED)).toBe("aliexpress");
+    expect(commissionStoreForIdea({ name: "Шёлковый платок", query: "шелковый платок" }, ENABLED)).toBe("lamoda");
+  });
+
   test("does not send a banned AliExpress query to AliExpress", () => {
     expect(commissionStoreForIdea({ name: "Конструктор LEGO", query: "набор lego" }, ENABLED)).toBeNull();
   });
@@ -66,16 +90,16 @@ test("counts gift-guide ideas by the shop that will earn the commission", () => 
       counts[shop] = (counts[shop] ?? 0) + 1;
     }
   }
-  // 369 идей. Раньше у каждой было 3 ссылки на маркетплейсы (1 107). Теперь 291 идея — одна ссылка в магазин с комиссией, 78 идей — по-прежнему 3 маркетплейса (234 ссылки).
+  // 369 идей. 289 идут в один магазин с комиссией, 80 остаются на трёх маркетплейсах (240 ссылок).
   expect(counts).toEqual({
-    marketplace: 78,
-    ormatek: 11,
-    aliexpress: 128,
-    deparfum: 9,
-    letual: 5,
-    mts: 53,
-    chitaigorod: 34,
-    sportmaster: 26,
-    lamoda: 25,
+    marketplace: 80,
+    ormatek: 12,
+    aliexpress: 136,
+    letual: 4,
+    mts: 51,
+    deparfum: 8,
+    lamoda: 24,
+    sportmaster: 23,
+    chitaigorod: 31,
   });
 });
