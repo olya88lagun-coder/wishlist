@@ -11,6 +11,7 @@ export type IdeaForRouting = { name: string; query: string; price?: string; budg
 
 const EXPERIENCE_TERMS = [
   ["сертификат"], ["подписк"], ["билет"], ["фотосесс"], ["картинг"], ["отель"], ["пополнен"],
+  ["абонемент"], ["поездк"],
   ["мастер", "класс"], ["на", "заказ"], ["гравиров"], ["фотокниг"],
 ];
 const BOOK_TERMS = [
@@ -19,13 +20,13 @@ const BOOK_TERMS = [
 ];
 const SPORT_TERMS = [
   ["спорт"], ["трениров"], ["фитнес"], ["йог"], ["гантел"], ["тренаж"], ["сноуборд"], ["лыж"], ["коньк"],
-  ["ракетк"], ["мяч"], ["самокат"], ["ролик"], ["палатк"], ["коврик"], ["футбол"], ["баскет"], ["волейбол"],
+  ["ракетк"], ["мяч"], ["самокат"], ["ролик"], ["палатк"], ["коврик"], ["баскет"], ["волейбол"],
   ["бокс"], ["плаван"], ["велосипед"], ["походн"], ["бег"],
 ];
 const FASHION_TERMS = [
   ["плать"], ["юбк"], ["блуз"], ["рубашк"], ["футболк"], ["свитер"], ["кардиган"], ["джемпер"], ["худи"], ["толстовк"],
   ["джинс"], ["брюк"], ["пальто"], ["куртк"], ["пуховик"], ["кроссовк"], ["ботинк"], ["туфл"], ["сапог"], ["сумк"], ["рюкзак"],
-  ["шарф"], ["перчатк"], ["ремень"], ["ремн"], ["кошелек"], ["кошельк"], ["картхолдер"], ["шапк"], ["пижам"], ["халат"],
+  ["шарф"], ["платок"], ["платк"], ["перчатк"], ["ремень"], ["ремн"], ["кошелек"], ["кошельк"], ["картхолдер"], ["шапк"], ["пижам"], ["халат"],
   ["носк"], ["тапочк"], ["шаль"], ["жилет"], ["косметичк"], ["костюм"],
 ];
 const PERFUME_TERMS = [
@@ -41,7 +42,7 @@ const APPLE_TERMS = [
 ];
 const GADGET_TERMS = [
   ["наушник"], ["колонк"], ["смартфон"], ["телефон"], ["планшет"], ["ноутбук"], ["геймпад"],
-  ["повербанк"], ["пауэрбанк"], ["аккумулятор"], ["зарядк"], ["фоторамк"], ["фотокамер"], ["камер"],
+  ["повербанк"], ["пауэрбанк"], ["зарядк"], ["фоторамк"], ["фотокамер"], ["камер"],
   ["ламп"], ["фонар"], ["радиоприем"], ["радиоприём"], ["электронн", "книг"], ["лупа"], ["мышь"], ["мышк"],
 ];
 const SLEEP_TERMS = [
@@ -56,29 +57,38 @@ function hasTerm(words: readonly string[], terms: readonly (readonly string[])[]
   return terms.some((term) => words.some((_, start) => term.every((stem, offset) => words[start + offset]?.startsWith(stem))));
 }
 
+// «футбол» и «футбольный» — спорт, «футболка» — одежда. Общий префикс «футбол» их не различает.
+function isFootball(words: readonly string[]): boolean {
+  return words.some((word) => word.startsWith("футбол") && !word.startsWith("футболк"));
+}
+
+// «тур на выходные» — поездка. «турбо», «турник» и «туризм» — нет.
+function isShortTrip(words: readonly string[]): boolean {
+  return words.some((word) => word === "тур" || word === "тура" || word === "туру" || word === "туром" || word === "туре" || word === "туры" || word === "туров" || word === "турам" || word === "турами" || word === "турах");
+}
+
 function fits(store: string, idea: IdeaForRouting, enabled: readonly string[]): boolean {
   return enabled.includes(store) && !violatesPartnerRules(store, [idea.name, idea.query]);
 }
 
 // Один магазин, который платит комиссию за этот запрос. null — оставить поиск по маркетплейсам.
+// Смотрим только текст запроса: кнопка ищет его, а не заголовок идеи.
 export function commissionStoreForIdea(idea: IdeaForRouting, enabled: readonly string[]): CommissionStore | null {
-  const words = tokens(`${idea.name} ${idea.query}`);
   const queryWords = tokens(idea.query);
   const candidates: CommissionStore[] = [];
 
-  // Кнопка ищет именно query. Сертификат в названии не уводит в маркетплейс, если запрос — про вещь.
-  if (hasTerm(queryWords, EXPERIENCE_TERMS)) return null;
-  if (hasTerm(words, [["электронн", "книг"]])) candidates.push("mts");
-  else if (hasTerm(words, BOOK_TERMS)) candidates.push("chitaigorod");
-  if (hasTerm(words, SPORT_TERMS)) candidates.push("sportmaster");
-  if (hasTerm(words, FASHION_TERMS)) candidates.push("lamoda");
-  if (hasTerm(words, PERFUME_TERMS)) candidates.push("deparfum");
-  if (hasTerm(words, CANDLE_TERMS)) candidates.push("deparfum");
-  if (hasTerm(words, BEAUTY_TERMS)) candidates.push("letual", "deparfum");
-  if (hasTerm(words, APPLE_TERMS)) candidates.push("restore");
-  if (hasTerm(words, GADGET_TERMS)) candidates.push("mts");
+  if (hasTerm(queryWords, EXPERIENCE_TERMS) || isShortTrip(queryWords)) return null;
+  if (hasTerm(queryWords, [["электронн", "книг"]])) candidates.push("mts");
+  else if (hasTerm(queryWords, BOOK_TERMS)) candidates.push("chitaigorod");
+  if (hasTerm(queryWords, SPORT_TERMS) || isFootball(queryWords)) candidates.push("sportmaster");
+  if (hasTerm(queryWords, FASHION_TERMS)) candidates.push("lamoda");
+  if (hasTerm(queryWords, PERFUME_TERMS)) candidates.push("deparfum");
+  if (hasTerm(queryWords, CANDLE_TERMS)) candidates.push("deparfum");
+  if (hasTerm(queryWords, BEAUTY_TERMS)) candidates.push("letual", "deparfum");
+  if (hasTerm(queryWords, APPLE_TERMS)) candidates.push("restore");
+  if (hasTerm(queryWords, GADGET_TERMS)) candidates.push("mts");
   // «подушка на стул» — это не постельная принадлежность Ormatek
-  if (hasTerm(words, SLEEP_TERMS) && !hasTerm(words, [["стул"], ["кресл"]])) candidates.push("ormatek");
+  if (hasTerm(queryWords, SLEEP_TERMS) && !hasTerm(queryWords, [["стул"], ["кресл"]])) candidates.push("ormatek");
   candidates.push("aliexpress");
 
   for (const store of candidates) {
