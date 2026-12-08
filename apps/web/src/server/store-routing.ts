@@ -5,6 +5,7 @@ import { SEARCH_STORES } from "@/app/go/store-search";
 const TEMPLATE_ENV: Record<ExtraStore, string> = {
   chitaigorod: "AFFILIATE_CHITAIGOROD_TEMPLATE",
   lamoda: "AFFILIATE_LAMODA_TEMPLATE",
+  goldapple: "AFFILIATE_GOLDAPPLE_TEMPLATE",
   aliexpress: "AFFILIATE_ALIEXPRESS_TEMPLATE",
 };
 

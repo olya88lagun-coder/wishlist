@@ -47,6 +47,15 @@ describe("extraStoresForIdea", () => {
     expect(extraStoresForIdea({ name: "Подарок", query: "подарок для мамы", budget: 10000 }, ALL)).not.toContain("aliexpress");
   });
 
+  test("sends perfume and skincare to Золотое Яблоко when that store is enabled", () => {
+    const enabled = ["goldapple"] as const;
+    expect(extraStoresForIdea({ name: "Парфюм, которым она уже пользуется", query: "парфюмерная вода женская" }, enabled)).toEqual(["goldapple"]);
+    expect(extraStoresForIdea({ name: "Набор уходовой косметики", query: "подарочный набор уходовой косметики" }, enabled)).toEqual(["goldapple"]);
+    expect(extraStoresForIdea({ name: "Плед из хлопка", query: "плед хлопок подарок" }, enabled)).toEqual([]);
+    expect(extraStoresForIdea({ name: "Складной стул или кресло для отдыха", query: "складное кресло для дачи" }, enabled)).toEqual([]);
+    expect(extraStoresForIdea({ name: "Мультипечь или духовка настольная", query: "мультипечь" }, enabled)).toEqual([]);
+  });
+
   test("returns only enabled stores and at most two", () => {
     expect(extraStoresForIdea({ name: "Книга", query: "книга" }, ["lamoda", "aliexpress"])).toEqual([]);
     const many = extraStoresForIdea({ name: "Книга-раскраска", query: "книга раскраска", price: "500–900 ₽" }, ALL);

@@ -15,7 +15,7 @@ export function ItemCard({ item, sticker, dimmed, adLabel = false, eager = false
       {card.priceText && <p className="card__price">{card.priceText}</p>}
       {card.note && <p className="card__meta">{card.note}</p>}
       {card.href && (
-        <a className="card__meta" href={card.href} target="_blank" rel="noopener noreferrer nofollow">
+        <a className="card__meta" href={card.href} target="_blank" rel={adLabel ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer nofollow"}>
           {adLabel ? "Реклама · открыть в магазине ↗" : "Открыть в магазине ↗"}
         </a>
       )}

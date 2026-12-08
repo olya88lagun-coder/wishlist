@@ -8,6 +8,9 @@ const STORE_SEARCH: Record<string, (query: string) => string> = {
   chitaigorod: (q) => `https://www.chitai-gorod.ru/search?phrase=${q}`,
   lamoda: (q) => `https://www.lamoda.ru/catalogsearch/result/?q=${q}`,
   aliexpress: (q) => `https://aliexpress.ru/wholesale?SearchText=${q}`,
+  // Золотое Яблоко: поиск каталога. Кнопка на странице появляется только когда задан партнёрский шаблон,
+  // но сам адрес редирект принимает всегда — иначе /go/search отвечает 400.
+  goldapple: (q) => `https://goldapple.ru/catalogsearch/result?q=${q}`,
 };
 
 // Три основных магазина показываем всегда; дополнительные — см. store-routing.ts
@@ -20,6 +23,7 @@ export const STORE_LABELS: Record<string, string> = {
   chitaigorod: "Читай-город",
   lamoda: "Lamoda",
   aliexpress: "AliExpress",
+  goldapple: "Золотое Яблоко",
 };
 
 export function isSearchStore(store: string): boolean {
