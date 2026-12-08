@@ -1,7 +1,7 @@
 // Какие дополнительные магазины предлагать к идее подарка. Три основных (Ozon, Wildberries, Яндекс Маркет) показываем всегда,
 // чтобы можно было сравнить цены; дополнительные подбираем по типу вещи, а не по размеру комиссии.
-export type ExtraStore = "chitaigorod" | "lamoda" | "aliexpress";
-export const EXTRA_STORES: readonly ExtraStore[] = ["chitaigorod", "lamoda", "aliexpress"];
+export type ExtraStore = "chitaigorod" | "lamoda" | "goldapple" | "aliexpress";
+export const EXTRA_STORES: readonly ExtraStore[] = ["chitaigorod", "lamoda", "goldapple", "aliexpress"];
 
 export type IdeaForRouting = { name: string; query: string; price?: string; budget?: number };
 
@@ -13,6 +13,11 @@ const ALIEXPRESS_MAX_PRICE = 1500;
 const BOOK_TERMS = [
   ["книг"], ["роман"], ["комикс"], ["манг"], ["энциклопед"], ["раскраск"], ["ежедневник"], ["блокнот"], ["пазл"], ["канцеляр"],
   ["настольн", "игр"],
+];
+// «Крем» и «духи» не берём: «кресло» и «духовка» начинаются так же, а парфюм и косметика уже покрывают эти идеи.
+const BEAUTY_TERMS = [
+  ["парфюм"], ["косметик"], ["шампунь"], ["помада"], ["сыворотк"], ["лосьон"],
+  ["туалетн", "вод"], ["уход", "за", "лицом"], ["уход", "за", "кожей"],
 ];
 const FASHION_TERMS = [
   ["плать"], ["юбк"], ["блуз"], ["рубашк"], ["футболк"], ["свитер"], ["кардиган"], ["джемпер"], ["худи"], ["толстовк"],
@@ -45,6 +50,7 @@ export function extraStoresForIdea(idea: IdeaForRouting, enabled: readonly Extra
   const isBookIdea = hasTerm(words, BOOK_TERMS);
   if (isBookIdea) picked.push("chitaigorod");
   if (hasTerm(words, FASHION_TERMS) && !(range && range.min < LAMODA_MIN_PRICE)) picked.push("lamoda");
+  if (hasTerm(words, BEAUTY_TERMS)) picked.push("goldapple");
   const upper: number | null = range ? range.max : (idea.budget ?? null);
   // Книги и игры из книжного магазина на AliExpress не ищем: выбор и сроки там хуже
   if (!isBookIdea && upper !== null && upper <= ALIEXPRESS_MAX_PRICE) picked.push("aliexpress");

@@ -79,6 +79,30 @@ describe("getAffiliateUrl with partner rules", () => {
     expect(getAffiliateUrl("https://www.chitai-gorod.ru/product/x-1", "chitaigorod")).toBe("https://partner.example/g/CODE2/?erid=ERID&ulp=https%3A%2F%2Fwww.chitai-gorod.ru%2Fproduct%2Fx-1");
   });
 
+  test("uses the Admitad template for Yandex Market and ignores the optional referral template", () => {
+    process.env.AFFILIATE_YANDEX_MARKET_TEMPLATE = "https://ad.example/g/CODE/?erid=ERID&ulp={url}";
+    process.env.YANDEX_MARKET_REFERRAL_TEMPLATE = "https://referral.example/?to={url}";
+    const source = "https://market.yandex.ru/search?text=%D0%BF%D0%BB%D0%B5%D0%B4";
+    expect(getAffiliateUrl(source, "yandex_market")).toBe(`https://ad.example/g/CODE/?erid=ERID&ulp=${encodeURIComponent(source)}`);
+  });
+
+  test("uses the optional Yandex Market referral template only when Admitad is empty", () => {
+    delete process.env.AFFILIATE_YANDEX_MARKET_TEMPLATE;
+    process.env.YANDEX_MARKET_REFERRAL_TEMPLATE = "https://referral.example/?to={url}";
+    const source = "https://market.yandex.ru/search?text=%D0%BF%D0%BB%D0%B5%D0%B4";
+    expect(getAffiliateUrl(source, "yandex_market")).toBe(`https://referral.example/?to=${encodeURIComponent(source)}`);
+    delete process.env.YANDEX_MARKET_REFERRAL_TEMPLATE;
+    expect(getAffiliateUrl(source, "yandex_market")).toBe(source);
+  });
+
+  test("keeps a forbidden Gold Apple query on the plain store url", () => {
+    process.env.AFFILIATE_GOLDAPPLE_TEMPLATE = "https://ad.example/g/CODE/?ulp={url}";
+    const banned = "https://goldapple.ru/catalogsearch/result?q=dior";
+    const allowed = "https://goldapple.ru/catalogsearch/result?q=hand-cream";
+    expect(getAffiliateUrl(banned, "goldapple", "духи Dior")).toBe(banned);
+    expect(getAffiliateUrl(allowed, "goldapple", "крем для рук")).toContain("ad.example");
+  });
+
   test("falls back to the plain store url when the text breaks program rules", () => {
     process.env.AFFILIATE_LAMODA_TEMPLATE = "https://ad.example/g/CODE/?ulp={url}";
     const plain = "https://www.lamoda.ru/catalogsearch/result/?q=nike";
