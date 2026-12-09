@@ -20,8 +20,9 @@ test("cookie bar uses warm paper and home brand tokens and stays compact on mobi
   expect(css).toMatch(/font-size:\s*11px/);
 });
 
-test("button labels stay Принять and Только нужные", () => {
+test("banner informs about cookies and Metrika and does not gate the counter", () => {
   const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "CookieConsent.tsx"), "utf8");
-  expect(source).toMatch(/>\s*Принять\s*</);
-  expect(source).toMatch(/>\s*Только нужные\s*</);
+  expect(source).toMatch(/Мы используем cookie и Яндекс Метрику для аналитики/);
+  expect(source).toMatch(/>\s*Понятно\s*</);
+  expect(source).not.toMatch(/Только нужные|__wlLoadMetrika|stopMetrika/);
 });

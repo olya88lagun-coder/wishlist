@@ -23,7 +23,3 @@ export function writeCookieConsent(value: CookieConsentValue, storage: Pick<Stor
     /* приватный режим: выбор живёт только в памяти вкладки */
   }
 }
-
-export function analyticsConsentGranted(value: CookieConsentValue | null = readCookieConsent()): boolean {
-  return value === "accepted";
-}
