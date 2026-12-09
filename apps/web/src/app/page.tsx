@@ -47,6 +47,8 @@ export function generateMetadata(): Metadata {
         "takprodam-verification": "881f5ded-b70f-4912-a6f9-7034b4d687ed",
       },
     },
+    // Подтверждение площадки в Реферальной программе Яндекс Маркета. Можно удалить после одобрения.
+    other: { ymreferral: "YMReferral" },
   };
 }
 
@@ -452,7 +454,7 @@ export default async function Home() {
       </main>
 
       <div className="home-footer">
-        <SiteFooter botUsername={env.TELEGRAM_BOT_USERNAME} showProjects={false} />
+        <SiteFooter botUsername={env.TELEGRAM_BOT_USERNAME} showProjects={false} ymReferral />
       </div>
     </div>
   );

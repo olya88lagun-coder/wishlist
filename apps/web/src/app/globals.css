@@ -185,6 +185,7 @@ body { background-image: radial-gradient(60vmax 40vmax at 10% -5%, rgb(255 190 1
 .login-page .error { font-size: 14px; }
 @media (prefers-color-scheme: dark) { .login-page .error { color: #ffb4b4; } }
 .site-footer a { color: var(--ink-soft); }
+.site-footer__mark { font-size: 12px; line-height: 1.4; }
 .legal h2 { font-size: 18px; margin: 18px 0 0; }
 .legal p, .legal li { margin: 6px 0; }
 .legal .display { hyphens: auto; overflow-wrap: break-word; }
