@@ -10,6 +10,13 @@ test("the sitemap lists the books gift page once", () => {
   expect(urls.filter((url) => url.endsWith("/gifts/books"))).toHaveLength(1);
 });
 
+test("the sitemap lists each new year landing once", () => {
+  const urls = sitemap().map((entry) => entry.url);
+  for (const slug of ["new-year-for-mom", "new-year-for-dad", "new-year-for-husband", "new-year-for-wife", "new-year-for-friend", "new-year-for-child", "new-year-for-colleague", "new-year-under-1000", "new-year-under-3000", "new-year-under-5000"]) {
+    expect(urls.filter((url) => url.endsWith(`/gifts/${slug}`))).toHaveLength(1);
+  }
+});
+
 test("the sitemap lists the sport gift page once", () => {
   const urls = sitemap().map((entry) => entry.url);
   expect(urls.filter((url) => url.endsWith("/gifts/sport"))).toHaveLength(1);
@@ -33,7 +40,7 @@ test.each([
   ["/gifts/under-3000", "2026-10-22"],
   ["/gifts/books", "2026-10-22"],
   ["/gifts/sport", "2026-10-22"],
-  ["/gifts/new-year", "2026-11-05"],
+  ["/gifts/new-year", "2026-12-09"],
   ["/wishlist/birthday", "2026-11-05"],
   ["/wishlist/new-year", "2026-11-05"],
   ["/gifts/secret-santa", "2026-11-05"],
@@ -47,7 +54,7 @@ test.each([
 
 test("all ordinary collections include the shared related links and FAQ markup updated on October 22", () => {
   const collections = sitemap().filter((entry) => entry.url.includes("/gifts/")
-    && !entry.url.includes("/gifts/for-child") && !/\/gifts\/(new-year|secret-santa)$/.test(entry.url));
+    && !entry.url.includes("/gifts/for-child") && !/\/gifts\/(?:new-year|secret-santa)(?:-|$)/.test(entry.url));
   for (const entry of collections) {
     const slug = entry.url.split("/").at(-1)!;
     expect(GIFT_IDEAS[slug]).toBeDefined();

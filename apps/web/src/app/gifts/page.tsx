@@ -114,6 +114,20 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
         <div className="quick-link__row">
           {QUICK_LINKS.map(([label, slug]) => <a key={slug} className="button button--ghost button--small" href={`/gifts/${slug}`}>{label}</a>)}
         </div>
+        <h3>На Новый год 2027</h3>
+        <div className="quick-link__row">
+          <a className="button button--ghost button--small" href="/gifts/new-year">Все идеи</a>
+          <a className="button button--ghost button--small" href="/gifts/new-year-for-mom">Маме</a>
+          <a className="button button--ghost button--small" href="/gifts/new-year-for-dad">Папе</a>
+          <a className="button button--ghost button--small" href="/gifts/new-year-for-husband">Мужу</a>
+          <a className="button button--ghost button--small" href="/gifts/new-year-for-wife">Жене</a>
+          <a className="button button--ghost button--small" href="/gifts/new-year-for-friend">Подруге</a>
+          <a className="button button--ghost button--small" href="/gifts/new-year-for-child">Ребёнку</a>
+          <a className="button button--ghost button--small" href="/gifts/new-year-for-colleague">Коллеге</a>
+          <a className="button button--ghost button--small" href="/gifts/new-year-under-1000">До 1 000 ₽</a>
+          <a className="button button--ghost button--small" href="/gifts/new-year-under-3000">До 3 000 ₽</a>
+          <a className="button button--ghost button--small" href="/gifts/new-year-under-5000">До 5 000 ₽</a>
+        </div>
         <h3>По поводу</h3>
         <div className="quick-link__row">
           <a className="button button--ghost button--small" href="/gifts/birthday">День рождения</a>

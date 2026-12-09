@@ -1,6 +1,7 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
+import { countGiftIdeas, GIFT_IDEAS } from "@/content/gift-ideas";
 
 vi.mock("@/server/viewer", () => ({
   readViewer: vi.fn().mockResolvedValue({ user: null }),
@@ -46,14 +47,14 @@ test.each(["new-year", "secret-santa"])("the %s collection names the coming year
   const html = renderToStaticMarkup(await GiftRecipientPage({ params: Promise.resolve({ slug }) }));
   expect(String(metadata.title)).toContain("Новый год 2027");
   expect(html).toMatch(/<h1[^>]*>[^<]*Новый год 2027/);
-  expect(html).toContain('"dateModified":"2026-11-05"');
+  expect(html).toContain(`"dateModified":"${slug === "new-year" ? "2026-12-09" : "2026-11-05"}"`);
 });
 
 test("a guest turns collection ideas into a wishlist through login and list creation", async () => {
   const html = renderToStaticMarkup(await GiftRecipientPage({ params: Promise.resolve({ slug: "new-year" }) }));
   const create = "/login?returnTo=%2Flists%3FreturnTo%3D%252Fgifts%252Fnew-year";
   expect(html).toContain(`href="${create}">Создать вишлист из этих идей</a>`);
-  expect(html.split(`href="${create}">В вишлист</a>`).length - 1).toBe(14);
+  expect(html.split(`href="${create}">В вишлист</a>`).length - 1).toBe(countGiftIdeas(GIFT_IDEAS["new-year"]!));
 });
 
 test("a signed-in owner without lists goes straight to list creation", async () => {

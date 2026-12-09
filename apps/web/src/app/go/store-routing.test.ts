@@ -90,16 +90,16 @@ test("counts gift-guide ideas by the shop that will earn the commission", () => 
       counts[shop] = (counts[shop] ?? 0) + 1;
     }
   }
-  // 369 идей. 289 идут в один магазин с комиссией, 80 остаются на трёх маркетплейсах (240 ссылок).
+  // 554 идеи. 474 идут в один магазин с комиссией, 80 остаются на трёх маркетплейсах (240 ссылок).
   expect(counts).toEqual({
     marketplace: 80,
-    ormatek: 12,
-    aliexpress: 136,
-    letual: 4,
-    mts: 51,
-    deparfum: 8,
-    lamoda: 24,
-    sportmaster: 23,
-    chitaigorod: 31,
+    ormatek: 20,
+    aliexpress: 190,
+    letual: 9,
+    mts: 73,
+    deparfum: 16,
+    lamoda: 65,
+    sportmaster: 29,
+    chitaigorod: 72,
   });
 });
