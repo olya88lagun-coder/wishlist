@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import {
   COOKIE_CONSENT_KEY,
-  analyticsConsentGranted,
   isCookieConsentValue,
   readCookieConsent,
   writeCookieConsent,
@@ -30,9 +29,8 @@ test("read and write round-trip through storage", () => {
   writeCookieConsent("accepted", storage);
   expect(storage.map.get(COOKIE_CONSENT_KEY)).toBe("accepted");
   expect(readCookieConsent(storage)).toBe("accepted");
-  expect(analyticsConsentGranted(readCookieConsent(storage))).toBe(true);
   writeCookieConsent("rejected", storage);
-  expect(analyticsConsentGranted(readCookieConsent(storage))).toBe(false);
+  expect(readCookieConsent(storage)).toBe("rejected");
 });
 
 test("blocked storage does not throw", () => {

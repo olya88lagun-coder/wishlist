@@ -1,4 +1,4 @@
-/* Компактная плашка согласия: тёплые токены бренда, минимум высоты на мобильном */
+/* Компактное уведомление о cookie: тёплые токены бренда, минимум высоты на мобильном */
 .cookie-consent {
   --home-ink: #1d1b18;
   --home-gold: #9c7843;
@@ -55,12 +55,6 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-}
-
-.cookie-consent__btn--ghost {
-  background: transparent;
-  color: var(--home-ink);
-  border-color: color-mix(in srgb, var(--home-ink) 28%, transparent);
 }
 
 .cookie-consent__btn:focus-visible {

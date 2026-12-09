@@ -83,6 +83,13 @@ test("Metrika init receives only page paths and campaign parameters", () => {
     "https://partner.example/entry?email=private&utm_medium=referral#private");
   const queued = (page.ym as unknown as { a: unknown[][] }).a;
   expect(queued[0]![2]).toMatchObject({
+    ssr: true,
+    triggerEvent: true,
+    webvisor: false,
+    clickmap: true,
+    ecommerce: "dataLayer",
+    accurateTrackBounce: true,
+    trackLinks: true,
     url: "https://my-wish-list.online/gifts?utm_source=telegram",
     referrer: "https://partner.example/entry?utm_medium=referral",
   });
@@ -91,29 +98,22 @@ test("Metrika init receives only page paths and campaign parameters", () => {
 test.each(["#tgWebAppData=private", "?tgWebAppData=private"])("Metrika waits until Telegram launch data is out of the address: %s", (launch) => {
   const page = tab();
   page.location.href = `https://my-wish-list.online/tg${launch}`;
-  const { document, localStorage } = loader(page);
+  const { document } = loader(page);
   expect(document.createElement).not.toHaveBeenCalled();
   expect(page.ym).toBeUndefined();
   page.location.href = "https://my-wish-list.online/lists";
-  localStorage.setItem(COOKIE_CONSENT_KEY, "accepted");
   page.__wlLoadMetrika!();
   expect(document.createElement).toHaveBeenCalledTimes(1);
 });
 
-test("Metrika stays unloaded until cookie consent is accepted", () => {
-  const pending = loader(tab(), false, "", null);
-  expect(pending.document.createElement).not.toHaveBeenCalled();
-  expect(pending.page.ym).toBeUndefined();
-  pending.page.__wlLoadMetrika!();
-  expect(pending.document.createElement).not.toHaveBeenCalled();
-  pending.localStorage.setItem(COOKIE_CONSENT_KEY, "accepted");
-  pending.page.__wlLoadMetrika!();
-  expect(pending.document.createElement).toHaveBeenCalledTimes(1);
-
-  const rejected = loader(tab(), false, "", "rejected");
-  expect(rejected.document.createElement).not.toHaveBeenCalled();
-  rejected.page.__wlLoadMetrika!();
-  expect(rejected.document.createElement).not.toHaveBeenCalled();
+test("Metrika loads immediately without cookie consent, including a stored refusal", () => {
+  for (const consent of [null, "rejected", "accepted"] as const) {
+    const loaded = loader(tab(), false, "", consent);
+    expect(loaded.document.createElement).toHaveBeenCalledTimes(1);
+    expect(loaded.page.__wlMetrikaStarted).toBe(true);
+    const queued = (loaded.page.ym as unknown as { a: unknown[][] }).a;
+    expect(Array.from(queued[0]!).slice(0, 2)).toEqual([112836417, "init"]);
+  }
 });
 
 test("the inline loader remembers readiness before the React listener mounts", () => {
