@@ -4,6 +4,7 @@ import { CORE_GIFT_IDEAS } from "./core";
 import { FAMILY_GIFT_IDEAS } from "./family";
 import { OCCASION_GIFT_IDEAS } from "./occasions";
 import { PEOPLE_GIFT_IDEAS } from "./people";
+import { NEW_YEAR_GIFT_IDEAS } from "./new-year";
 import { SPORT_GIFT_IDEAS } from "./sport";
 import { commissionStoreForIdea, type IdeaForRouting } from "@/app/go/store-routing";
 import { SEARCH_STORES, STORE_LABELS, storeSearchHref } from "@/app/go/store-search";
@@ -19,6 +20,7 @@ export const GIFT_IDEAS: Partial<Record<string, GiftIdeasContent>> = {
   ...BUDGET_GIFT_IDEAS,
   ...BOOKS_GIFT_IDEAS,
   ...SPORT_GIFT_IDEAS,
+  ...NEW_YEAR_GIFT_IDEAS,
 };
 
 export function countGiftIdeas(content: GiftIdeasContent): number {

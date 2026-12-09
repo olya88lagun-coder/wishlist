@@ -9,8 +9,11 @@ export function relatedGiftLinks(slug: string): HomeGiftLink[] {
   const href = `/gifts/${slug}`;
   const group = HOME_GIFT_LINK_GROUPS.find((candidate) => candidate.links.some((link) => link.href === href));
   const siblings = (group?.links ?? []).filter((link) => link.href !== href);
-  const cross = HOME_GIFT_LINK_GROUPS.flatMap((candidate) => candidate.links).filter(
-    (link) => (CROSS_LINKS as readonly string[]).includes(link.href) && link.href !== href && !siblings.some((sibling) => sibling.href === link.href),
-  );
+  const seen = new Set(siblings.map((link) => link.href));
+  const cross = HOME_GIFT_LINK_GROUPS.flatMap((candidate) => candidate.links).filter((link) => {
+    if (!(CROSS_LINKS as readonly string[]).includes(link.href) || link.href === href || seen.has(link.href)) return false;
+    seen.add(link.href);
+    return true;
+  });
   return [...siblings, ...cross];
 }

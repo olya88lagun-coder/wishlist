@@ -8,6 +8,9 @@ const BUDGET_LIMITS: Record<string, number> = {
   "under-10000": 10000,
   "under-15000": 15000,
   "under-20000": 20000,
+  "new-year-under-1000": 1000,
+  "new-year-under-3000": 3000,
+  "new-year-under-5000": 5000,
 };
 
 // Верхняя граница диапазона «2 000–6 000 ₽» или «от 10 000 ₽»
@@ -20,7 +23,7 @@ describe("gift ideas content", () => {
   const pages = Object.entries(GIFT_IDEAS);
 
   test("covers every gift page", () => {
-    expect(pages).toHaveLength(33);
+    expect(pages).toHaveLength(43);
   });
 
   test.each(pages)("%s has at least ten complete ideas with unique names", (_slug, content) => {

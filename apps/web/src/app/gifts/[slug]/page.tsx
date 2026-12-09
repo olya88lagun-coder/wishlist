@@ -16,6 +16,7 @@ import { GiftFinder } from "../GiftFinder";
 import { IdeaWishlistButton } from "../IdeaWishlistButton";
 import { listCreationPath } from "@/lib/gift-return-path";
 import { giftCollectionUpdated } from "@/content/content-dates";
+import { newYearLanding, newYearNavLinks, newYearVisuals } from "@/content/new-year-landings";
 import { WISHLIST_LANDINGS, type WishlistLandingSlug } from "@/content/wishlist-landings";
 import { PartnerGiftCard } from "../PartnerGiftCard";
 import { ChildrenGiftPage, childrenMetadata } from "../ChildrenGiftPage";
@@ -94,9 +95,9 @@ const PAGES = {
   "new-year": {
     person: "other",
     title: "Что подарить на Новый год 2027 — идеи подарков",
-    description: "Идеи подарков на Новый год 2027 для семьи, друзей, коллег и любимых. Подбор по интересам и бюджету с помощью AI.",
+    description: "Новогодние подарки 2027: идеи для мамы, папы, мужа, жены, подруги, ребёнка и коллеги, плюс бюджеты до 1 000, 3 000 и 5 000 ₽.",
     heading: "Что подарить на Новый год 2027?",
-    intro: "Новогодний подарок может быть уютным, полезным, забавным или связанным с общими планами. Выберите направление и уточните бюджет.",
+    intro: "Новогодний подарок на 2027 год проще выбрать, когда понятно, кому он и какая сумма комфортна. Ниже общий список, а отдельные страницы собраны по людям и бюджетам до 1 000, 3 000 и 5 000 ₽.",
     tips: ["Для коллег и больших компаний заранее определите комфортный бюджет.", "Для семьи хорошо работают подарки, которые вписываются в общие домашние привычки.", "Для близких можно добавить к полезной вещи небольшую персональную деталь."],
   },
   "wedding": {
@@ -543,16 +544,16 @@ const OTHER_SEO: Record<string, SeoContent> = {
     ],
   },
   "new-year": {
-    overview: "Новогодний подарок может быть уютным, полезным, забавным или связанным с общими планами. Главное — учитывать человека, а не только сам праздник.",
+    overview: "Новогодний подарок на 2027 год удобнее выбирать по человеку и сумме. Для мамы, папы, мужа, жены, подруги, ребёнка и коллеги есть отдельные подборки, как и для бюджетов до 1 000, 3 000 и 5 000 ₽.",
     sections: [
       { title: "Для семьи", text: "Хорошо работают вещи, которые вписываются в общие домашние привычки и не дублируют то, что уже есть." },
       { title: "Для друзей", text: "Можно выбрать небольшой персональный подарок, связанный с хобби, общими воспоминаниями или совместным занятием." },
       { title: "Для коллег", text: "Заранее определите общий лимит и выбирайте нейтральный формат, особенно если подарки получают несколько человек." },
     ],
     faq: [
-      { question: "Что подарить на Новый год?", answer: "Определите получателя, его интересы и бюджет. После этого выбирайте конкретную вещь, впечатление или небольшой набор." },
-      { question: "Что подарить на Новый год недорого?", answer: "Небольшой подарок внутри интереса человека обычно выглядит персональнее универсального сувенира." },
-      { question: "Что подарить коллегам на Новый год?", answer: "Согласуйте лимит и выберите нейтральную категорию, подходящую большинству участников." },
+      { question: "Что подарить на Новый год 2027?", answer: "Сначала решите, кому подарок и какая сумма комфортна. Затем выберите конкретную вещь для дома, для любимого занятия или нейтральный вариант для коллеги." },
+      { question: "Что подарить на Новый год недорого?", answer: "До 1 000 ₽ лучше одна законченная вещь: чай, карманная книга, носки или ёлочная игрушка. Доставку заложите в ту же сумму." },
+      { question: "Что подарить коллегам на Новый год?", answer: "Подойдут чай, ежедневник на 2027 год или канцелярия, если личные вкусы неизвестны. Для обмена по лимиту смотрите подборку Тайного Санты." },
     ],
   },
   wedding: {
@@ -868,6 +869,8 @@ const SELECTION_INTROS: Record<string, string> = {
 };
 
 function getVisuals(slug: string) {
+  const seasonal = newYearVisuals(slug);
+  if (seasonal) return seasonal;
   if (slug in PHOTO_VISUALS) return PHOTO_VISUALS[slug as keyof typeof PHOTO_VISUALS];
 
   const photos = giftDirectionPhotos(slug);
@@ -889,9 +892,28 @@ function getVisuals(slug: string) {
 }
 
 // Заголовок страницы в выдаче: у подборок с готовыми идеями в нём указано их число
-function pageTitle(slug: string, page: (typeof PAGES)[Slug]): string {
+function pageTitle(slug: string, page: { heading: string; title: string }): string {
   const ideas = GIFT_IDEAS[slug];
   return ideas ? `${page.heading.replace("?", "")}: ${giftIdeasCountLabel(ideas)} с ценами` : page.title;
+}
+
+function builtinPage(slug: string) {
+  return slug in PAGES ? PAGES[slug as Slug] : undefined;
+}
+
+function giftPage(slug: string) {
+  const builtin = builtinPage(slug);
+  if (builtin) return builtin;
+  const seasonal = newYearLanding(slug);
+  if (!seasonal) return undefined;
+  return {
+    person: seasonal.person,
+    title: seasonal.heading,
+    description: seasonal.description,
+    heading: seasonal.heading,
+    intro: seasonal.intro,
+    tips: seasonal.tips,
+  };
 }
 
 export const dynamic = "force-dynamic";
@@ -900,7 +922,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const childMetadata = childrenMetadata(slug);
   if (childMetadata) return childMetadata;
-  const page = PAGES[slug as Slug];
+  const page = giftPage(slug);
   if (!page) return {};
   const title = pageTitle(slug, page);
   return {
@@ -928,11 +950,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function GiftRecipientPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (childrenMetadata(slug)) return <ChildrenGiftPage slug={slug} />;
-  const page = PAGES[slug as Slug];
+  const builtin = builtinPage(slug);
+  const seasonal = builtin ? undefined : newYearLanding(slug);
+  const page = giftPage(slug);
   if (!page) notFound();
 
   const ideas = GIFT_IDEAS[slug];
-  const seo = getSeoContent(slug, page);
+  const seo = seasonal?.seo ?? getSeoContent(slug, builtin!);
+  const yearLinks = newYearNavLinks(slug);
+  const finderBudget = seasonal?.budget ?? (slug.startsWith("under-") ? slug.slice("under-".length) : undefined);
+  const finderOccasion = seasonal || slug === "new-year" ? "new-year" : slug;
   const adStores = affiliateSearchStores();
   const commissionStores = enabledCommissionStores();
   const { user } = await readViewer();
@@ -976,6 +1003,14 @@ export default async function GiftRecipientPage({ params }: { params: Promise<{ 
         <a className="button button--ghost" href="#gift-finder">Подобрать по интересам</a>
         {ideas && <> <a className="button button--ghost" href={user ? listCreationPath(`/gifts/${slug}`) : `/login?returnTo=${encodeURIComponent(listCreationPath(`/gifts/${slug}`))}`}>Создать вишлист из этих идей</a></>}
       </p>
+      {yearLinks.length > 0 && (
+        <nav className="gifts-page__seo" aria-label="Подарки на Новый год 2027">
+          <h2>Кому подарить на Новый год и на какую сумму</h2>
+          <div className="quick-link__row">
+            {yearLinks.map((link) => <a key={link.href} className="button button--ghost button--small" href={link.href}>{link.label}</a>)}
+          </div>
+        </nav>
+      )}
       {slug === "secret-santa" && <SantaBanner eager />}
 
       <section className="gifts-page__visuals" aria-labelledby="gift-visuals-title">
@@ -1063,7 +1098,7 @@ export default async function GiftRecipientPage({ params }: { params: Promise<{ 
 
       {slug === "under-3000" ? <PartnerGiftCard /> : null}
 
-      <GiftFinder key={slug} wishlists={wishlists} isAuthenticated={Boolean(user)} adStores={adStores} commissionStores={commissionStores} initialPerson={page.person} initialBudget={slug.startsWith("under-") ? slug.slice(6) : undefined} initialOccasion={slug} returnPath={`/gifts/${slug}`} />
+      <GiftFinder key={slug} wishlists={wishlists} isAuthenticated={Boolean(user)} adStores={adStores} commissionStores={commissionStores} initialPerson={page.person} initialBudget={finderBudget} initialOccasion={finderOccasion} returnPath={`/gifts/${slug}`} />
 
       <section className="gifts-page__seo">
         <h2>Идеи подарков: с чего начать</h2>

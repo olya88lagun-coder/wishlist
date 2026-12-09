@@ -72,4 +72,20 @@ export const HOME_GIFT_LINK_GROUPS: readonly HomeGiftLinkGroup[] = [
       { label: "Подарки для спорта и отдыха", href: "/gifts/sport" },
     ],
   },
+  {
+    title: "На Новый год 2027",
+    links: [
+      { label: "Новогодние подарки 2027", href: "/gifts/new-year" },
+      { label: "Что подарить маме на Новый год", href: "/gifts/new-year-for-mom" },
+      { label: "Что подарить папе на Новый год", href: "/gifts/new-year-for-dad" },
+      { label: "Что подарить мужу на Новый год", href: "/gifts/new-year-for-husband" },
+      { label: "Что подарить жене на Новый год", href: "/gifts/new-year-for-wife" },
+      { label: "Что подарить подруге на Новый год", href: "/gifts/new-year-for-friend" },
+      { label: "Что подарить ребёнку на Новый год", href: "/gifts/new-year-for-child" },
+      { label: "Что подарить коллеге на Новый год", href: "/gifts/new-year-for-colleague" },
+      { label: "Подарки на Новый год до 1000 рублей", href: "/gifts/new-year-under-1000" },
+      { label: "Подарки на Новый год до 3000 рублей", href: "/gifts/new-year-under-3000" },
+      { label: "Подарки на Новый год до 5000 рублей", href: "/gifts/new-year-under-5000" },
+    ],
+  },
 ];

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ARTICLES } from "@/content/articles";
+import { NEW_YEAR_LANDINGS } from "@/content/new-year-landings";
 
 const RECIPIENT_LINKS = [
   ["Детям по возрасту", "/gifts/for-children"],
@@ -22,6 +23,8 @@ const OCCASION_LINKS = [
 ] as const;
 
 const INTEREST_LINKS = [["Книги в подарок", "/gifts/books"], ["Спорт и отдых", "/gifts/sport"]] as const;
+
+const NEW_YEAR_LINKS = NEW_YEAR_LANDINGS.map((page) => [page.menuLabel, `/gifts/${page.slug}`] as const);
 
 const BUDGET_LINKS = [
   ["До 1 000 ₽", "/gifts/under-1000"], ["До 3 000 ₽", "/gifts/under-3000"],
@@ -52,6 +55,7 @@ export function EditorialMenu() {
         </section>
         <MenuGroup title="Кому" links={RECIPIENT_LINKS} />
         <MenuGroup title="По поводу" links={OCCASION_LINKS} />
+        <MenuGroup title="Новый год 2027" links={NEW_YEAR_LINKS} />
         <MenuGroup title="По интересу" links={INTEREST_LINKS} />
         <MenuGroup title="По бюджету" links={BUDGET_LINKS} />
       </div>
