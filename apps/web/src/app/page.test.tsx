@@ -188,6 +188,19 @@ describe("Home", () => {
     }
   });
 
+  test("shows the Yandex Market referral code in the home footer and page metadata", async () => {
+    const html = renderToStaticMarkup(await Home());
+    const metadata = generateMetadata();
+    const footer = html.slice(html.lastIndexOf("<footer"));
+
+    expect(footer).toContain(">YMReferral<");
+    expect(footer).not.toMatch(/display:\s*none|hidden/);
+    expect(metadata.other).toMatchObject({ ymreferral: "YMReferral" });
+    expect(metadata.title).toEqual({ absolute: expect.stringMatching(/^Вишлист онлайн/) });
+    expect(metadata.description).toMatch(/^Вишлист онлайн/);
+    expect(metadata.openGraph).toBeUndefined();
+  });
+
   test("shows the FAQ and publishes the same questions as FAQPage data", async () => {
     const html = renderToStaticMarkup(await Home());
     const scripts = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)];

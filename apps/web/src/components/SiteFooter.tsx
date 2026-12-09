@@ -6,9 +6,12 @@ const DEFAULT_BOT_USERNAME = "my_wish_list1_bot";
 export function SiteFooter({
   botUsername = process.env.TELEGRAM_BOT_USERNAME ?? DEFAULT_BOT_USERNAME,
   showProjects = true,
+  ymReferral = false,
 }: {
   botUsername?: string;
   showProjects?: boolean;
+  /** Код Реферальной программы Яндекс Маркета. Включается только на главной и удаляется после одобрения площадки. */
+  ymReferral?: boolean;
 }) {
   return (
     <footer className="site-footer">
@@ -36,6 +39,7 @@ export function SiteFooter({
           ))}
         </span>
       )}
+      {ymReferral ? <span className="site-footer__mark">YMReferral</span> : null}
     </footer>
   );
 }
