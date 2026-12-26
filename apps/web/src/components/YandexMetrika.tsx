@@ -26,7 +26,7 @@ export function YandexMetrika() {
   return (
     <>
       <Suspense fallback={null}><AnalyticsContext /></Suspense>
-      <Script id="yandex-metrika" strategy="lazyOnload">
+      <Script id="yandex-metrika" strategy="afterInteractive">
         {metrikaLoaderScript(id)}
       </Script>
       <noscript>
