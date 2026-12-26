@@ -5,6 +5,7 @@ import type { WishlistSummary } from "@wishlist/db";
 import { addGiftToWishlist } from "./actions";
 import { announceGiftAdded } from "./SavedIdeasDock";
 import { trackEvent } from "@/lib/analytics";
+import { TrackedStoreLink } from "@/components/TrackedStoreLink";
 import { commissionStoreForIdea } from "@/app/go/store-routing";
 import { SEARCH_STORES, STORE_LABELS, storeSearchHref } from "@/app/go/store-search";
 
@@ -245,16 +246,17 @@ export function GiftFinder({ wishlists, isAuthenticated = false, adStores = [], 
                 <p className="card__meta">{stores.some((store) => adStores.includes(store)) ? "Реклама · поиск в магазинах: " : "Поиск в магазинах: "}{result.searchQuery}</p>
                 <div className="card__actions">
                   {stores.map((store) => (
-                    <a
+                    <TrackedStoreLink
                       key={store}
                       className="button button--ghost button--small"
                       href={storeSearchHref(store, result.searchQuery, "finder")}
-                      target="_blank"
-                      rel="sponsored nofollow noopener noreferrer"
-                      onClick={() => trackEvent("gift_finder_product_click", { store })}
+                      store={store}
+                      source={returnPath.replace(/^\//, "")}
+                      placement="finder_search"
+                      isPartner={adStores.includes(store)}
                     >
                       {STORE_LABELS[store] ?? store}
-                    </a>
+                    </TrackedStoreLink>
                   ))}
                   {saveButton(result)}
                   <button className="button button--ghost button--small" type="button" onClick={() => { trackEvent("gift_finder_dismiss", { store: "search" }); setResults((current) => current.filter((item) => item.title !== result.title)); }}>Не моё</button>
