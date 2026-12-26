@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDesignAccess, getOwnerWishlistView, getPendingDesignOrders } from "@wishlist/db";
+import { getConfirmedDesignPurchase, getDesignAccess, getOwnerWishlistView, getPendingDesignOrders } from "@wishlist/db";
 import { ItemCard } from "@/components/ItemCard";
 import { imageUrlFor } from "@/components/item-image";
 import { InvitationEditor } from "@/components/InvitationEditor";
@@ -17,7 +17,7 @@ import { checkDesignPaymentAction } from "./actions";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Оформление вишлиста", robots: { index: false, follow: false } };
 
-export default async function DesignPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ payment?: string; letter?: string }> }) {
+export default async function DesignPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ payment?: string; letter?: string; order?: string }> }) {
   const user = await requireUser();
   const { id } = await params;
   const view = await getOwnerWishlistView(getDb(), user.id, id);
@@ -27,15 +27,16 @@ export default async function DesignPage({ params, searchParams }: { params: Pro
   const config = readPaymentConfig();
   const query = await searchParams;
   const returned = query.payment === "return";
+  const confirmed = returned && typeof query.order === "string" ? await getConfirmedDesignPurchase(getDb(), user.id, id, query.order) : null;
   const shareUrl = new URL(`/${view.wishlist.slug}`, getEnv().APP_URL).toString();
   return <main className="page page--wide design-page">
     <Link href={`/lists/${id}`}>Вернуться к списку</Link>
     <h1>Оформление списка</h1>
     {(pending.length > 0 || returned) && <div className="design-status" role="status">
-      <p>{pending.length ? "Ожидаем подтверждение оплаты" : access.children || access.newYear || access.celebration || access.additionalThemes?.length ? "Покупка подтверждена" : "Платные функции ещё не активированы"}</p>
+      <p>{confirmed ? "Покупка подтверждена" : pending.length ? "Ожидаем подтверждение оплаты" : "Проверьте статус оплаченного оформления в каталоге"}</p>
       <form action={checkDesignPaymentAction.bind(null, id)}><button className="button button--ghost button--small">Проверить оплату</button></form>
     </div>}
-    <DesignStudio wishlistId={id} title={view.wishlist.title} eventDate={view.wishlist.eventDate} access={access} salesEnabled={Boolean(config)} testMode={config?.YOOKASSA_TEST_MODE === "true"} offerUrl={config?.YOOKASSA_OFFER_URL ?? null} receiptByProvider={Boolean(config?.YOOKASSA_VAT_CODE)} publicHref={`/${view.wishlist.slug}`} checkOnReturn={returned && pending.length > 0}
+    <DesignStudio wishlistId={id} title={view.wishlist.title} eventDate={view.wishlist.eventDate} access={access} salesEnabled={Boolean(config)} testMode={config?.YOOKASSA_TEST_MODE === "true"} offerUrl={config?.YOOKASSA_OFFER_URL ?? null} receiptByProvider={Boolean(config?.YOOKASSA_VAT_CODE)} publicHref={`/${view.wishlist.slug}`} checkOnReturn={returned && pending.length > 0} confirmedPurchase={confirmed}
       defaultTheme={view.wishlist.occasion === "new_year" ? "new-year" : "celebration"}
       initialTheme={query.letter === "1" ? "new-year" : undefined}
       letterEditor={<DedMorozLetterEditor wishlistId={id} enabled={access.letter} giftHint={view.items[0]?.title} />}
