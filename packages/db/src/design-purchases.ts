@@ -71,6 +71,19 @@ export async function getDesignOrderByPayment(db: Database, paymentId: string): 
   return order ?? null;
 }
 
+// Only a verified, non-test order belonging to this owner and this list may
+// produce a payment conversion. Never return email or provider payment IDs.
+export async function getConfirmedDesignPurchase(db: Database, userId: string, wishlistId: string, orderId: string) {
+  if (!isUuid(wishlistId) || !isUuid(orderId)) return null;
+  const [order] = await db.select({ id: designPurchases.id, product: designPurchases.product, amountKopecks: designPurchases.amountKopecks })
+    .from(designPurchases).where(and(
+      eq(designPurchases.id, orderId), eq(designPurchases.userId, userId),
+      eq(designPurchases.wishlistId, wishlistId), eq(designPurchases.status, "succeeded"),
+      eq(designPurchases.testMode, false),
+    ));
+  return order ?? null;
+}
+
 export async function getPendingDesignOrders(db: Database, userId: string, wishlistId: string): Promise<DesignOrder[]> {
   if (!isUuid(wishlistId)) return [];
   return db.select().from(designPurchases).where(and(eq(designPurchases.userId, userId), eq(designPurchases.wishlistId, wishlistId), eq(designPurchases.status, "pending")));

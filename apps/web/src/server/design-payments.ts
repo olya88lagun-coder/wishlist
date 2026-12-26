@@ -73,7 +73,7 @@ export async function createDesignCheckout(userId: string, wishlistId: string, p
   try { payment = await api("payments", {
     method: "POST", headers: { "Idempotence-Key": order.id },
     body: JSON.stringify({ amount, capture: true, description,
-      confirmation: { type: "redirect", return_url: `${getEnv().APP_URL.replace(/\/$/, "")}/lists/${wishlistId}/design?payment=return` },
+      confirmation: { type: "redirect", return_url: `${getEnv().APP_URL.replace(/\/$/, "")}/lists/${wishlistId}/design?payment=return&order=${encodeURIComponent(order.id)}` },
       metadata: { orderId: order.id, userId, wishlistId },
       ...(config.YOOKASSA_VAT_CODE ? { receipt: { customer: { email: order.email },
         ...(config.YOOKASSA_TAX_SYSTEM_CODE ? { tax_system_code: config.YOOKASSA_TAX_SYSTEM_CODE } : {}),
@@ -89,7 +89,7 @@ export async function createDesignCheckout(userId: string, wishlistId: string, p
   const url = payment.confirmation?.confirmation_url ?? null;
   await attachDesignPayment(getDb(), order.id, payment.id, url);
   if (payment.status === "succeeded" || payment.status === "canceled") await refreshDesignPayment(payment.id);
-  return url ?? `${getEnv().APP_URL.replace(/\/$/, "")}/lists/${wishlistId}/design?payment=return`;
+  return url ?? `${getEnv().APP_URL.replace(/\/$/, "")}/lists/${wishlistId}/design?payment=return&order=${encodeURIComponent(order.id)}`;
 }
 
 export async function refreshDesignPayment(paymentId: string): Promise<boolean> {

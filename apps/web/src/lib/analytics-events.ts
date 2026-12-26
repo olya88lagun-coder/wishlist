@@ -3,7 +3,7 @@ export const ANALYTICS_EVENTS = [
   "gift_finder_save", "gift_finder_dismiss", "landing_gift_finder_click", "guest_wishlist_cta_click",
   "guest_wishlist_cta_jump",
   "auth_completed", "wishlist_created", "wishlist_item_added", "wishlist_link_copied", "wishlist_reserved",
-  "design_theme_select", "design_theme_pay_click",
+  "design_studio_open", "design_theme_select", "design_theme_pay_click", "design_payment_succeeded",
   "santa_created", "santa_joined", "santa_drawn", "santa_recipient_opened",
 ] as const;
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
@@ -13,7 +13,7 @@ export const validMetrikaId = Number.isSafeInteger(METRIKA_ID) && METRIKA_ID > 0
 export const COMPLETION_COOKIE_PREFIX = "wl_goal_";
 export const COMPLETION_MAX_AGE_SECONDS = 300;
 
-const PARAM_KEYS = new Set(["person", "occasion", "budget", "count", "source", "store", "partner", "sku", "placement", "destination", "signed_in", "provider", "test_traffic", "theme", "product"]);
+const PARAM_KEYS = new Set(["person", "occasion", "budget", "count", "source", "store", "partner", "sku", "placement", "destination", "signed_in", "provider", "test_traffic", "theme", "product", "amount_kopecks"]);
 export function analyticsParams(raw: unknown): AnalyticsParams | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const params: AnalyticsParams = {};

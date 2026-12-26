@@ -2,7 +2,7 @@ import { EXTRA_THEME_IDS } from "@wishlist/core";
 import { beforeEach, expect, test } from "vitest";
 import { createTestDb, createUserFixture } from "./testing";
 import { createWishlist, deleteWishlist } from "./wishlists";
-import { attachDesignPayment, beginDesignPurchase, confirmDesignPayment, getDesignAccess, getDesignOrderByPayment, setWishlistTheme, rejectUnattachedDesignPurchase } from "./design-purchases";
+import { attachDesignPayment, beginDesignPurchase, confirmDesignPayment, getConfirmedDesignPurchase, getDesignAccess, getDesignOrderByPayment, setWishlistTheme, rejectUnattachedDesignPurchase } from "./design-purchases";
 import { authIdentities, designPurchases } from "./schema";
 import type { Database } from "./types";
 
@@ -211,4 +211,20 @@ test.each(EXTRA_THEME_IDS)("%s has isolated rights, authoritative pricing and te
   expect(await setWishlistTheme(db, owner, id, other)).toBe(false);
   expect(await setWishlistTheme(db, owner, id, "journal")).toBe(true);
   expect(await setWishlistTheme(db, owner, id, theme)).toBe(true);
+});
+
+
+test("payment goal only reads a confirmed real order for its owner and list", async () => {
+  const order = (await beginDesignPurchase(db, owner, id, "children", "a@example.com"))!;
+  await attachDesignPayment(db, order.id, "goal-real", null);
+  expect(await getConfirmedDesignPurchase(db, owner, id, order.id)).toBeNull();
+  await confirmDesignPayment(db, order.id, "goal-real");
+  expect(await getConfirmedDesignPurchase(db, owner, id, order.id)).toEqual({ id: order.id, product: "children", amountKopecks: 14900 });
+  expect(await getConfirmedDesignPurchase(db, stranger, id, order.id)).toBeNull();
+  expect(await getConfirmedDesignPurchase(db, owner, stranger, order.id)).toBeNull();
+  expect(await getConfirmedDesignPurchase(db, owner, id, "invalid")).toBeNull();
+  const trial = (await beginDesignPurchase(db, owner, id, "celebration", "a@example.com", true))!;
+  await attachDesignPayment(db, trial.id, "goal-test", null);
+  await confirmDesignPayment(db, trial.id, "goal-test");
+  expect(await getConfirmedDesignPurchase(db, owner, id, trial.id)).toBeNull();
 });
