@@ -91,6 +91,13 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
         Расскажите о человеке, поводе и бюджете. Подберём идеи, которые можно сохранить в вишлист.
       </p>
 
+      <nav className="quick-link__row" aria-label="Готовые подборки подарков">
+        <a className="button button--ghost button--small" href="/gifts/for-children">Подарки детям по возрасту</a>
+        <a className="button button--ghost button--small" href="/gifts/birthday">На день рождения</a>
+        <a className="button button--ghost button--small" href="/gifts/under-3000">До 3 000 ₽</a>
+        <a className="button button--ghost button--small" href="#gift-collections">Все подборки</a>
+      </nav>
+
       <SavedIdeasDock />
       <SavedIdeaFlight />
       <GiftFinder initialInterests={initialInterests} wishlists={wishlists} isAuthenticated={Boolean(user)} adStores={affiliateSearchStores()} commissionStores={enabledCommissionStores()} />
@@ -115,7 +122,7 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
         </div>
       </section>
 
-      <section className="gifts-page__seo">
+      <section className="gifts-page__seo" id="gift-collections">
         <p className="eyebrow">Идеи подарков</p>
         <h2>Ищете подарок конкретному человеку?</h2>
         <p>
