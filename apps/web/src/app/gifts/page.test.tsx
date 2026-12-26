@@ -76,3 +76,12 @@ test.each([{ interests: "книги" }, { interests: "" }, { interests: ["оди
   expect(metadata.robots).toEqual({ index: false, follow: true });
   expect(metadata.alternates?.canonical).toBe("/gifts");
 });
+
+test("ready-made collections are reachable before the AI form", async () => {
+  const html = renderToStaticMarkup(await GiftsPage({ searchParams: Promise.resolve({}) }));
+  const shortcuts = html.indexOf('aria-label="Готовые подборки подарков"');
+  expect(shortcuts).toBeGreaterThan(0);
+  expect(shortcuts).toBeLessThan(html.indexOf('id="gift-finder"'));
+  expect(html.slice(shortcuts, html.indexOf('</nav>', shortcuts))).toContain('href="/gifts/for-children"');
+  expect(html).toContain('id="gift-collections"');
+});

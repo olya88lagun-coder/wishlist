@@ -22,6 +22,7 @@ import { PartnerGiftCard } from "../PartnerGiftCard";
 import { ChildrenGiftPage, childrenMetadata } from "../ChildrenGiftPage";
 import { getDb } from "@/server/db";
 import { BrandOfferCards } from "@/components/BrandOfferCards";
+import { TrackedStoreLink } from "@/components/TrackedStoreLink";
 import { affiliateSearchStores, enabledCommissionStores } from "@/server/store-routing";
 import { readViewer } from "@/server/viewer";
 import "../gift-ideas.css";
@@ -1072,7 +1073,7 @@ export default async function GiftRecipientPage({ params }: { params: Promise<{ 
                     <p className="gift-idea__stores">
                       <span className={isAd ? "gift-idea__ad" : undefined}>{isAd ? "Реклама · найти:" : "Найти:"}</span>
                       {links.map((link) => (
-                        <a key={link.store} href={link.href} target="_blank" rel="sponsored nofollow noopener noreferrer">{link.store}</a>
+                        <TrackedStoreLink key={link.store} href={link.href} store={link.id} source={`gifts/${slug}`} placement="editorial_search" isPartner={adStores.includes(link.id)}>{link.store}</TrackedStoreLink>
                       ))}
                     </p>
                     <IdeaWishlistButton idea={idea} wishlists={wishlists} isAuthenticated={Boolean(user)} returnPath={`/gifts/${slug}`} />
