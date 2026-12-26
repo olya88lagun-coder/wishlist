@@ -131,6 +131,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <h2>Сохраните идеи в одном списке</h2>
             <p>Добавьте подходящие подарки и поделитесь ссылкой с близкими.</p>
             <Link href="/lists">Создать вишлист</Link>
+            {(article.slug === "kak-sostavit-vishlist" || article.slug === "idei-podarkov-na-den-rozhdeniya") && (
+              <p><Link href="/wishlist/birthday">Вишлист на день рождения — пример и инструкция</Link></p>
+            )}
+            {article.slug === "vishlist-na-novyj-god" && (
+              <p><Link href="/wishlist/new-year">Вишлист на Новый год — пример и инструкция</Link></p>
+            )}
           </aside>
 
           <section className="article-faq">

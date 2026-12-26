@@ -25,7 +25,7 @@ import "./home.css";
 // Почти весь поисковый трафик приходит по запросу «вишлист» (Вебмастер, ноябрь 2026), поэтому он первым словом
 const HOME_TITLE = "Вишлист онлайн — создать список желаний бесплатно | MyWishList";
 const HOME_DESCRIPTION =
-  "Вишлист онлайн: создайте список желаний на сайте или в Telegram, добавьте подарки из любых магазинов и поделитесь одной ссылкой. Бронь без регистрации.";
+  "Вишлист онлайн бесплатно: создайте список подарков из любых магазинов, отправьте друзьям одну ссылку. Гости бронируют подарки без регистрации.";
 
 // Коды подтверждения Яндекс Вебмастера и Search Console публичны (попадают в HTML),
 // поэтому известные значения лежат в коде; переменные окружения могут их переопределить
@@ -119,8 +119,8 @@ const FINDER_EXAMPLES = [
 
 const OCCASIONS = [
   {
-    title: "День рождения",
-    text: "Соберите желания разного бюджета и отправьте близким один аккуратный ориентир.",
+    title: "Вишлист на день рождения",
+    text: "Соберите подарки на разный бюджет и отправьте гостям одну ссылку.",
     href: "/wishlist/birthday",
     photo: "/gifts/seo/birthday-1.webp",
   },
@@ -131,8 +131,8 @@ const OCCASIONS = [
     photo: "/gifts/seo/wedding-2.webp",
   },
   {
-    title: "Новый год",
-    text: "Подготовьте семейный список заранее и сохраните интригу до праздника.",
+    title: "Вишлист на Новый год",
+    text: "Соберите семейный список подарков и сохраните сюрприз до праздника.",
     href: "/wishlist/new-year",
     photo: "/gifts/seo/new-year-2.webp",
   },
@@ -199,16 +199,16 @@ export default async function Home() {
       <Arrow />
     </Link>
   ) : (
-    <a key={key} className="hero-button hero-button--dark" href={telegram!.href} target="_blank" rel="noopener noreferrer">
-      <TelegramIcon />
-      <span>{telegram!.label}</span>
+    <Link key={key} className="hero-button hero-button--dark" href={site!.href}>
+      <GlobeIcon />
+      <span>Создать вишлист бесплатно</span>
       <Arrow />
-    </a>
+    </Link>
   );
   const secondaryCta = signedIn ? (
     <Link className="hero__text-link" href="/me">Профиль →</Link>
   ) : (
-    <Link className="hero__text-link" href={site!.href}>Собрать на сайте →</Link>
+    <a className="hero__text-link" href={telegram!.href} target="_blank" rel="noopener noreferrer">{telegram!.label} →</a>
   );
   const createActions = (
     <>
@@ -220,11 +220,11 @@ export default async function Home() {
           <Arrow />
         </Link>
       ) : (
-        <Link className="hero-button hero-button--light" href={site!.href}>
-          <span className="hero-button__site-icon"><GlobeIcon /><GiftIcon /></span>
-          <span>{site!.label}</span>
+        <a className="hero-button hero-button--light" href={telegram!.href} target="_blank" rel="noopener noreferrer">
+          <TelegramIcon />
+          <span>{telegram!.label}</span>
           <Arrow />
-        </Link>
+        </a>
       )}
     </>
   );
@@ -273,10 +273,10 @@ export default async function Home() {
               <span className="hero__brand-lockup">«Вишлист»</span>
             </p>
             <h1 id="hero-title" className="hero__title">
-              Список желаний онлайн: <em>подарки, которые</em> <em className="hero__accent">правда хочется</em>
+              Вишлист онлайн: <em>подарки, которые</em> <em className="hero__accent">правда хочется</em>
             </h1>
             <p className="hero__lead">
-              Создайте вишлист на сайте или в Telegram за минуту и отправьте друзьям одну ссылку. Они выберут подарок без регистрации, и никто не подарит второй такой же.
+              Создайте бесплатный список желаний на сайте или в Telegram. Добавьте подарки из любых магазинов и отправьте друзьям одну ссылку — они смогут забронировать подарок без регистрации.
             </p>
             <div className="hero__actions">
               {primaryCta("hero-primary")}
@@ -344,7 +344,7 @@ export default async function Home() {
                 <div className="home-occasion__copy">
                   <h3>{occasion.title}</h3>
                   <p>{occasion.text}</p>
-                  <span className="home-occasion__cue" aria-hidden="true">Смотреть идеи →</span>
+                  <span className="home-occasion__cue" aria-hidden="true">{occasion.href.startsWith("/wishlist/") ? "Создать вишлист →" : "Смотреть идеи →"}</span>
                 </div>
               </Link>
             ))}

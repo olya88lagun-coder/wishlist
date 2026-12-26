@@ -56,7 +56,7 @@ describe("Home", () => {
     ]);
     expect(schema[1].logo).toBe("https://my-wish-list.online/apple-icon.png");
     expect(html).toContain("Подарки не повторяются");
-    expect(html).toContain("День рождения");
+    expect(html).toContain("Вишлист на день рождения");
     expect(html).toContain('href="/gifts/birthday"');
     expect(html).toContain('href="/wishlist/birthday"');
     expect(html).toContain('href="/wishlist/new-year"');
@@ -106,7 +106,7 @@ describe("Home", () => {
 
     expect(metadata.title).toEqual({ absolute: expect.stringMatching(/^Вишлист онлайн — .*список желаний/) });
     expect(metadata.description).toMatch(/^Вишлист онлайн/);
-    expect(html).toMatch(/<h1[^>]*>Список желаний онлайн:/);
+    expect(html).toMatch(/<h1[^>]*>Вишлист онлайн:/);
   });
 
   test("puts brand and one primary CTA in the hero, with the wishlist preview below", async () => {
@@ -117,7 +117,9 @@ describe("Home", () => {
     expect(hero).toContain("MyWishList");
     expect(hero).toContain("«Вишлист»");
     expect(hero).toContain("Собрать в Telegram");
-    expect(hero).toContain("Собрать на сайте");
+    expect(hero).toContain("Создать вишлист бесплатно");
+    expect(hero).toMatch(/<a[^>]*class="hero-button hero-button--dark"[^>]*href="\/login\?returnTo=%2Flists"/);
+    expect(hero).toMatch(/<a[^>]*class="hero__text-link"[^>]*href="https:\/\/t\.me\/mywishlist_bot\?start=guest"/);
     expect(hero).toContain("wishlist-birthday.webp");
     expect(hero).not.toContain("День рождения Ани");
     expect(hero).not.toContain("<form");
@@ -137,7 +139,7 @@ describe("Home", () => {
 
     expect(html.indexOf('id="final-title"')).toBeGreaterThan(html.indexOf('id="faq"'));
     expect(final).toContain("Собрать в Telegram");
-    expect(final).toContain("Собрать на сайте");
+    expect(final).toContain("Создать вишлист бесплатно");
     expect(html).toMatch(/<a[^>]*class="home-sticky-create"[^>]*href="\/login\?returnTo=%2Flists"[^>]*>Создать список/);
   });
 
