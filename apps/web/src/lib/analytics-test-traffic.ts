@@ -69,7 +69,7 @@ export function stopMetrikaForTestTraffic(id: number, target: MetrikaContext = w
   }
 }
 
-function metrikaPageUrl(raw: string): string {
+function metrikaPageUrl(raw: string, siteOrigin?: string): string {
   if (!raw) return "";
   try {
     const url = new URL(raw);
@@ -79,7 +79,19 @@ function metrikaPageUrl(raw: string): string {
       const value = url.searchParams.get(key);
       if (value) campaign.set(key, value);
     }
-    return url.origin + url.pathname + (campaign.size ? `?${campaign}` : "");
+    let path = url.pathname;
+    if (url.origin === siteOrigin) {
+      // Never send private list IDs, Santa invitation tokens or personal slugs.
+      const root = path.split("/")[1] ?? "";
+      if (path.startsWith("/lists/") && path !== "/lists/new") {
+        path = path.endsWith("/design") ? "/lists/_/design" : "/lists/_";
+      } else if (path.startsWith("/santa/") && path !== "/santa/new") {
+        path = path.startsWith("/santa/join/") ? "/santa/join" : "/santa/_";
+      } else if (!["", "gifts", "articles", "wishlist", "santa", "lists", "privacy", "oferta", "login", "me", "tg"].includes(root)) {
+        path = "/shared-list";
+      }
+    }
+    return url.origin + path + (campaign.size ? `?${campaign}` : "");
   } catch {
     return "";
   }
@@ -99,6 +111,7 @@ export function metrikaLoaderScript(id: number): string {
       var stopCounter = (${stopMetrikaForTestTraffic.toString()});
       var pageUrl = (${metrikaPageUrl.toString()});
       var telegramLaunch = (${hasTelegramLaunchData.toString()});
+      var lastPage = "";
       function trackingBlocked() {
         return testTraffic(window) || telegramLaunch(window.location.href);
       }
@@ -108,9 +121,13 @@ export function metrikaLoaderScript(id: number): string {
         if (window.__wlMetrikaStarted !== false) window.__wlMetrikaReady = true;
       });
       window.__wlLoadMetrika = function() {
-        if (trackingBlocked()) { stopCounter(${id}, window); return; }
-        if (window.__wlMetrikaStarted) return;
-        window.__wlMetrikaStarted = true;
+        if (trackingBlocked()) { lastPage = ""; stopCounter(${id}, window); return; }
+        var origin = new URL(window.location.href).origin;
+        var current = pageUrl(window.location.href, origin);
+        if (!current) return;
+        if (!window.__wlMetrikaStarted) {
+          lastPage = "";
+          window.__wlMetrikaStarted = true;
         (function(m,e,t,r,i,k,a){
           m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
           m[i].l=1*new Date();
@@ -122,15 +139,26 @@ export function metrikaLoaderScript(id: number): string {
         })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js?id=${id}", "ym");
         window.ym(${id}, "init", {
           ssr: true,
+          defer: true,
           triggerEvent: true,
           webvisor: false,
           clickmap: true,
           ecommerce: "dataLayer",
-          referrer: pageUrl(document.referrer),
-          url: pageUrl(window.location.href),
+          referrer: pageUrl(document.referrer, origin),
+          url: current,
           accurateTrackBounce: true,
           trackLinks: true
         });
+        }
+        // Explicit SPA hits, including the first view; no duplicate React-effect hits.
+        if (current === lastPage) return;
+        var referer = lastPage || pageUrl(document.referrer, origin);
+        var path = new URL(current).pathname;
+        var privatePage = ["/lists", "/santa/", "/shared-list", "/login", "/me", "/tg"].some(function(prefix) { return path.indexOf(prefix) === 0; });
+        var options = { referer: referer };
+        if (privatePage) options.title = "MyWishList — личный раздел";
+        window.ym(${id}, "hit", current, options);
+        lastPage = current;
       };
       window.__wlLoadMetrika();
     })();
