@@ -14,6 +14,7 @@ export function DedMorozPromo({ wishlistId, occasion, access }: { wishlistId: st
         <p>{access.letter
           ? "Письмо куплено. Впишите имя и достижения ребёнка и скачайте лист A4 для печати."
           : "Именное письмо с именем ребёнка, его достижениями и главным желанием. Текст можно посмотреть бесплатно."}</p>
+        {!access.letter && <p>{access.newYear ? "50 ₽ за письмо" : "199 ₽ за оформление и письмо"} · разовая покупка.</p>}
       </div>
       <div className="owner-design-promo__action">
         <Link className="button" href={`/lists/${wishlistId}/design?letter=1#letter`}>{access.letter ? "Скачать письмо" : "Написать ответ"}</Link>

@@ -10,7 +10,7 @@ import { trackEvent } from "@/lib/analytics";
 import { isAnalyticsTestTraffic } from "@/lib/analytics-test-traffic";
 import { reportConfirmedDesignPurchase, type ConfirmedDesignPurchase } from "@/lib/design-analytics";
 import { checkDesignPaymentAction, checkoutDesignAction, selectThemeAction } from "./actions";
-import { isUnsavedSelection } from "./design-state";
+import { getDesignCheckoutPrice, isUnsavedSelection } from "./design-state";
 
 export function DesignStudio({ wishlistId, title, eventDate, access, salesEnabled, testMode, offerUrl, receiptByProvider = false, publicHref, preview, invitationEditor, letterEditor, defaultTheme = "children", initialTheme, checkOnReturn = false, confirmedPurchase }: {
   wishlistId: string; title: string; eventDate?: string | null; access: DesignAccess; salesEnabled: boolean; testMode: boolean; offerUrl: string | null; receiptByProvider?: boolean; publicHref?: string; preview: ReactNode; invitationEditor?: ReactNode; letterEditor?: ReactNode; defaultTheme?: Theme; initialTheme?: Theme; checkOnReturn?: boolean; confirmedPurchase?: ConfirmedDesignPurchase | null;
@@ -44,6 +44,8 @@ export function DesignStudio({ wishlistId, title, eventDate, access, salesEnable
   const child = theme === "children" || theme === "children-pink";
   const purchased = extra ? Boolean(access.additionalThemes?.includes(extra.id)) : celebration ? access.celebration : holiday ? access.newYear : child ? access.children : true;
   const unsaved = isUnsavedSelection(theme, access.theme, purchased);
+  const selectedProduct = extra ? extra.id : celebration ? "celebration" : holiday ? (access.newYear ? "new_year_letter" : holidayProduct) : (access.children ? "children_invitation" : product);
+  const checkoutPrice = getDesignCheckoutPrice(selectedProduct, access);
 
   /** Куплена ли конкретная тема каталога (для карточек). */
   const isPurchased = (id: CatalogThemeId): boolean => {
@@ -61,10 +63,10 @@ export function DesignStudio({ wishlistId, title, eventDate, access, salesEnable
   };
 
   return <><section className="design-studio" aria-label="Оформление списка">
-    <div>
+    <div className="design-choice">
       <form action={select}>
         <fieldset><legend>Тема и цвет</legend>
-          <p className="muted">Нажмите на карточку — предпросмотр обновится сразу.</p>
+          <p className="muted">Выберите любую тему — пример вашего списка обновится бесплатно. Тема «Журнал» остаётся бесплатной.</p>
           <div className="design-theme-grid">
             {orderedThemes().map(({ entry, badge }) => {
               const active = theme === entry.id;
@@ -86,11 +88,15 @@ export function DesignStudio({ wishlistId, title, eventDate, access, salesEnable
             })}
           </div>
         </fieldset>
+        {!purchased && <p className="muted">Платная тема доступна для бесплатного предпросмотра. Гости пока видят сохранённое оформление.</p>}
         {unsaved && <p className="design-status" role="status">Это пока только предпросмотр. Нажмите «Применить», чтобы список стал таким.</p>}
         <button className={unsaved ? "button" : "button button--ghost"} disabled={saving || !purchased}><Palette aria-hidden="true" />{saving ? "Сохраняем…" : "Применить"}</button>
         {selection.message && <p role="status">{selection.message}</p>}
         {publicHref && !unsaved && <p><a href={publicHref} target="_blank" rel="noopener noreferrer">Посмотреть, как список видят гости</a></p>}
       </form>
+    </div>
+    <div className="design-preview"><p className="design-preview__label">Бесплатный предпросмотр · так будет выглядеть список</p><WishlistTheme theme={theme}>{theme !== "journal" ? <CelebrationHeading theme={theme} title={title} eventDate={eventDate} preview /> : <h2>{title}</h2>}{preview}</WishlistTheme></div>
+    <div className="design-payment">
       {((extra && !purchased) || (celebration && !access.celebration) || (holiday && !access.letter) || (child && !access.invitation)) && <form action={buy} className="design-checkout" onSubmit={(event) => trackEvent("design_theme_pay_click", { theme, product: String(new FormData(event.currentTarget).get("product") ?? "") })}>
         <fieldset><legend>{extra ? `${extra.label} — 149 ₽` : celebration ? "Праздник — 149 ₽" : holiday ? access.newYear ? "Письмо от Деда Мороза" : "Новогоднее оформление" : access.children ? "Приглашение" : "Детское оформление"}</legend>
           {extra ? <label className="design-plan"><input type="radio" name="product" value={extra.id} checked readOnly /><span><strong>{extra.label}</strong><small>{extra.description}. Обложка и фон всей страницы. Без приглашения.</small></span><strong className="design-price">149 ₽</strong></label> : celebration ? <label className="design-plan"><input type="radio" name="product" value="celebration" checked readOnly /><span><strong>Праздник</strong><small>Золотое конфетти и праздничный фон. Для любого возраста.</small></span><strong className="design-price">149 ₽</strong></label> : holiday ? <>
@@ -107,7 +113,7 @@ export function DesignStudio({ wishlistId, title, eventDate, access, salesEnable
           <div className="field ym-hide-content"><label htmlFor="design-email">{receiptByProvider ? "Email для чека" : "Email для связи по заказу"}</label><input id="design-email" name="email" type="email" required maxLength={254} autoComplete="email" className="input ym-disable-keys" />
             {!receiptByProvider && <p className="muted">Чек самозанятого из «Мой налог» оформляется после оплаты.</p>}</div>
           <label className="checkbox"><input type="checkbox" name="consent" required /><span>Принимаю <a href={offerUrl!} target="_blank" rel="noopener noreferrer">условия покупки</a></span></label>
-          <button className="button" disabled={buying}><CreditCard aria-hidden="true" />{buying ? "Переходим к оплате…" : "Перейти к оплате"}</button>
+          <button className="button" disabled={buying}><CreditCard aria-hidden="true" />{buying ? "Переходим к оплате…" : `Перейти к оплате — ${checkoutPrice} ₽`}</button>
         </> : <button className="button" disabled>Оплата пока недоступна</button>}
         {checkout.message && <p className="error" role="alert">{checkout.message}</p>}
       </form>}
@@ -116,6 +122,5 @@ export function DesignStudio({ wishlistId, title, eventDate, access, salesEnable
       {holiday && access.newYear && <p className="row"><Check size={18} aria-hidden="true" />{access.letter ? "Новогоднее оформление и письмо куплены" : "Новогоднее оформление куплено"}</p>}
       {child && access.invitation && <p className="row"><Check size={18} aria-hidden="true" />Оформление и приглашение куплены</p>}
     </div>
-    <div className="design-preview"><p className="design-preview__label">Предпросмотр</p><WishlistTheme theme={theme}>{theme !== "journal" ? <CelebrationHeading theme={theme} title={title} eventDate={eventDate} preview /> : <h2>{title}</h2>}{preview}</WishlistTheme></div>
   </section>{child && invitationEditor}{holiday && letterEditor}</>;
 }
