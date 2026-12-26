@@ -16,6 +16,10 @@ export function collectAnalyticsCompletions() {
         trackEvent("auth_completed", { provider: receipt.params.provider });
       } else if (receipt.event === "wishlist_created" && ["finder", "direct", "santa"].includes(receipt.params?.source)) {
         trackEvent("wishlist_created", { source: receipt.params.source });
+      } else if (receipt.event === "santa_created" || receipt.event === "santa_drawn") {
+        trackEvent(receipt.event);
+      } else if (receipt.event === "santa_joined" && typeof receipt.params?.signed_in === "boolean") {
+        trackEvent("santa_joined", { signed_in: receipt.params.signed_in });
       }
     } catch { /* Повреждённое подтверждение не мешает странице. */ }
   }
