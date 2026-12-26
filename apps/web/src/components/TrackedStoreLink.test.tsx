@@ -11,11 +11,12 @@ const base = {
   placement: "editorial_search" as const, isPartner: true, children: "В магазин",
 };
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => { vi.clearAllMocks(); });
 
 test("tracks a sponsored editorial search without the query or href", () => {
   const link = TrackedStoreLink(base);
   link.props.onClick();
+  expect(trackEvent).toHaveBeenCalledTimes(1);
   expect(trackEvent).toHaveBeenCalledWith("partner_product_click", { store: "mts", source: "gifts/birthday", placement: "editorial_search" });
   const html = renderToStaticMarkup(link);
   expect(html).toContain('rel="sponsored nofollow noopener noreferrer"');
