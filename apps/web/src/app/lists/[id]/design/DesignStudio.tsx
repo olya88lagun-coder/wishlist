@@ -1,17 +1,19 @@
 "use client";
 
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { EXTRA_DESIGNS, orderedThemes, type CatalogThemeId } from "@wishlist/core";
 import { Check, CreditCard, Palette } from "lucide-react";
 import type { DesignAccess, WishlistTheme as Theme } from "@wishlist/db";
 import { WishlistTheme } from "@/components/WishlistTheme";
 import { CelebrationHeading } from "@/components/CelebrationHeading";
 import { trackEvent } from "@/lib/analytics";
+import { isAnalyticsTestTraffic } from "@/lib/analytics-test-traffic";
+import { reportConfirmedDesignPurchase, type ConfirmedDesignPurchase } from "@/lib/design-analytics";
 import { checkDesignPaymentAction, checkoutDesignAction, selectThemeAction } from "./actions";
 import { isUnsavedSelection } from "./design-state";
 
-export function DesignStudio({ wishlistId, title, eventDate, access, salesEnabled, testMode, offerUrl, receiptByProvider = false, publicHref, preview, invitationEditor, letterEditor, defaultTheme = "children", initialTheme, checkOnReturn = false }: {
-  wishlistId: string; title: string; eventDate?: string | null; access: DesignAccess; salesEnabled: boolean; testMode: boolean; offerUrl: string | null; receiptByProvider?: boolean; publicHref?: string; preview: ReactNode; invitationEditor?: ReactNode; letterEditor?: ReactNode; defaultTheme?: Theme; initialTheme?: Theme; checkOnReturn?: boolean;
+export function DesignStudio({ wishlistId, title, eventDate, access, salesEnabled, testMode, offerUrl, receiptByProvider = false, publicHref, preview, invitationEditor, letterEditor, defaultTheme = "children", initialTheme, checkOnReturn = false, confirmedPurchase }: {
+  wishlistId: string; title: string; eventDate?: string | null; access: DesignAccess; salesEnabled: boolean; testMode: boolean; offerUrl: string | null; receiptByProvider?: boolean; publicHref?: string; preview: ReactNode; invitationEditor?: ReactNode; letterEditor?: ReactNode; defaultTheme?: Theme; initialTheme?: Theme; checkOnReturn?: boolean; confirmedPurchase?: ConfirmedDesignPurchase | null;
 }) {
   // initialTheme: переход по ссылке «Написать ответ» сразу открывает новогоднюю тему с формой письма
   const startTheme = initialTheme ?? (access.children || access.newYear || access.celebration || access.additionalThemes?.length ? access.theme : defaultTheme);
@@ -20,6 +22,18 @@ export function DesignStudio({ wishlistId, title, eventDate, access, salesEnable
   const [holidayProduct, setHolidayProduct] = useState("new_year_letter");
   const [checkout, buy, buying] = useActionState(checkoutDesignAction.bind(null, wishlistId), { message: "" });
   const [selection, select, saving] = useActionState(selectThemeAction.bind(null, wishlistId), { message: "" });
+  const viewedList = useRef<string | null>(null);
+  useEffect(() => {
+    if (viewedList.current === wishlistId) return;
+    viewedList.current = wishlistId;
+    trackEvent("design_studio_open");
+  }, [wishlistId]);
+  useEffect(() => {
+    if (!confirmedPurchase || isAnalyticsTestTraffic()) return;
+    try {
+      reportConfirmedDesignPurchase(window.localStorage, confirmedPurchase, trackEvent);
+    } catch { /* Analytics must never interfere with payment confirmation. */ }
+  }, [confirmedPurchase]);
   useEffect(() => { setTheme(startTheme); }, [startTheme]);
   useEffect(() => {
     if (checkOnReturn) void checkDesignPaymentAction(wishlistId).catch(() => {});
