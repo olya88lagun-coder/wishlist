@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import sitemap from "./sitemap";
 import { ARTICLES } from "@/content/articles";
 import { GIFT_IDEAS } from "@/content/gift-ideas";
+import { WISHLIST_LANDINGS } from "@/content/wishlist-landings";
 
 afterEach(() => vi.useRealTimers());
 
@@ -74,4 +75,20 @@ test("sitemap content dates do not advance with the build or request date", () =
 test("the sitemap lists the Secret Santa landing but no private game pages", () => {
   const urls = sitemap().map((entry) => entry.url);
   expect(urls.filter((url) => /\/santa(\/|$)/.test(url))).toEqual(["https://my-wish-list.online/santa"]);
+});
+
+test("only canonical public paths occur in sitemap, with unique URLs", () => {
+  const urls = sitemap().map((entry) => new URL(entry.url));
+  const paths = urls.map((url) => url.pathname);
+  expect(new Set(urls.map((url) => url.href)).size).toBe(urls.length);
+  expect(paths.filter((path) => path === "/")).toHaveLength(1);
+  expect(sitemap()[0]!.url).toMatch(/\/$/);
+  for (const url of urls) {
+    expect(url.search).toBe("");
+    expect(url.hash).toBe("");
+    expect(url.pathname).toMatch(/^\/(?:$|santa$|wishlist\/[^/]+$|gifts(?:\/[^/]+)?$|articles(?:\/[^/]+)?$)/);
+  }
+  expect(paths.filter((path) => path.startsWith("/wishlist/")).sort()).toEqual(
+    Object.keys(WISHLIST_LANDINGS).map((slug) => `/wishlist/${slug}`).sort(),
+  );
 });
