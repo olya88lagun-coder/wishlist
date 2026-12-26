@@ -42,7 +42,9 @@ test("a list without a purchased design gets a prominent promo above the gift to
   vi.mocked(getDesignAccess).mockResolvedValue({ theme: "journal", children: false, invitation: false, newYear: false, letter: false, celebration: false });
   const html = renderToStaticMarkup(await OwnerListPage({ params: Promise.resolve({ id: "list-1" }) }));
   expect(html).toContain("Оформите список");
-  expect(html).toContain("Выбрать оформление");
+  expect(html).toContain("Посмотреть оформление");
+  expect(html).toContain("От 149 ₽ · без подписки");
+  expect(html).toContain("Примерьте оформление бесплатно.");
   expect(html).toContain(gotoDesign);
   expect(html.indexOf("owner-design-promo")).toBeGreaterThan(-1);
   expect(html.indexOf("owner-design-promo")).toBeLessThan(html.indexOf("owner-command-center"));
@@ -88,6 +90,7 @@ test("a New Year list shows the Ded Moroz letter card in season, linking straigh
     expect(html).toContain("Ответ от Деда Мороза");
     expect(html).toContain('href="/lists/list-1/design?letter=1#letter"');
     expect(html).toContain("именное письмо от Деда Мороза");
+    expect(html).toContain("199 ₽ за оформление и письмо");
     vi.mocked(getDesignAccess).mockResolvedValue({ theme: "new-year", children: false, invitation: false, newYear: true, letter: true, celebration: false });
     expect(renderToStaticMarkup(await OwnerListPage({ params: Promise.resolve({ id: "list-1" }) }))).toContain("Скачать письмо");
     vi.setSystemTime(new Date("2027-01-05T12:00:00Z"));
