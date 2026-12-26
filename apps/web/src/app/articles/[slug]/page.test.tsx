@@ -43,3 +43,14 @@ test("wishlist guide recommends gift-selection topics without filling every avai
 test("unknown articles have no related links", () => {
   expect(content.getRelatedArticles("missing-article")).toEqual([]);
 });
+
+
+test.each([
+  ["kak-sostavit-vishlist", "/wishlist/birthday"],
+  ["idei-podarkov-na-den-rozhdeniya", "/wishlist/birthday"],
+  ["vishlist-na-novyj-god", "/wishlist/new-year"],
+])("links %s to the relevant public wishlist landing", async (slug, href) => {
+  const html = renderToStaticMarkup(await ArticlePage({ params: Promise.resolve({ slug }) }));
+  expect(html).toContain(`href="${href}"`);
+  expect(html).toContain('href="/lists">Создать вишлист</a>');
+});
