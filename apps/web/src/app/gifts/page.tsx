@@ -14,7 +14,7 @@ const HUB_TITLE = "AI-подбор подарков: идеи по челове�
 const HUB_DESCRIPTION =
   "AI-помощник подбирает идеи подарков по человеку, поводу, интересам и бюджету. Понравившиеся варианты можно найти в магазинах и сохранить в вишлист.";
 
-export const metadata: Metadata = {
+const publicMetadata: Metadata = {
   title: HUB_TITLE,
   description: HUB_DESCRIPTION,
   alternates: { canonical: "/gifts" },
@@ -34,6 +34,17 @@ export const metadata: Metadata = {
     description: HUB_DESCRIPTION,
   },
 };
+
+// Запрос интересов может содержать пользовательский текст. Индексируем только
+// сам публичный хаб, сохраняя канонический адрес для рекламных UTM-параметров.
+export async function generateMetadata({ searchParams }: {
+  searchParams: Promise<{ interests?: string | string[] }>;
+}): Promise<Metadata> {
+  const { interests } = await searchParams;
+  return interests === undefined
+    ? publicMetadata
+    : { ...publicMetadata, robots: { index: false, follow: true } };
+}
 
 const QUICK_LINKS = [
   ["Детям по возрасту", "for-children"], ["Книги", "books"], ["Спорт", "sport"],

@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = (process.env.APP_URL ?? "https://my-wish-list.online").replace(/\/$/, "");
 
   return [
-    { url: baseUrl, lastModified: new Date(HOME_CONTENT_UPDATED), changeFrequency: "weekly", priority: 1 },
+    { url: `${baseUrl}/`, lastModified: new Date(HOME_CONTENT_UPDATED), changeFrequency: "weekly", priority: 1 },
     { url: `${baseUrl}/santa`, lastModified: new Date(SANTA_LANDING_UPDATED), changeFrequency: "weekly", priority: 0.9 },
     ...Object.entries(WISHLIST_LANDINGS).map(([occasion, page]) => ({
       url: `${baseUrl}/wishlist/${occasion}`,
