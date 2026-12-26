@@ -42,6 +42,7 @@ test.each([
   ["/gifts/sport", "2026-10-22"],
   ["/gifts/new-year", "2026-12-09"],
   ["/wishlist/birthday", "2026-12-26"],
+  ["/wishlist/wedding", "2026-12-26"],
   ["/wishlist/new-year", "2026-11-05"],
   ["/gifts/secret-santa", "2026-11-05"],
   ["/gifts/for-children", "2026-10-08"],
