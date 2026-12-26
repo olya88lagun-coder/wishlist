@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import GiftsPage, { metadata } from "./page";
+import GiftsPage, { generateMetadata } from "./page";
 
 vi.mock("@wishlist/db", async () => ({
   listWishlistsForOwner: vi.fn(),
@@ -35,6 +35,7 @@ describe("GiftsPage", () => {
   test("puts the AI gift selection query into the title and the H1", async () => {
     const html = renderToStaticMarkup(await GiftsPage({ searchParams: Promise.resolve({}) }));
 
+    const metadata = await generateMetadata({ searchParams: Promise.resolve({}) });
     expect(metadata.title).toContain("AI-подбор подарков");
     expect(html).toMatch(/<h1[^>]*>AI-подбор подарков:/);
   });
@@ -62,4 +63,16 @@ describe("GiftsPage", () => {
     expect(long).toContain(`>${"а".repeat(200)}</textarea>`);
     expect(long).not.toContain("а".repeat(201));
   });
+});
+
+test("the public gifts hub is canonical and is eligible for indexing", async () => {
+  const metadata = await generateMetadata({ searchParams: Promise.resolve({}) });
+  expect(metadata.alternates?.canonical).toBe("/gifts");
+  expect(metadata.robots).toBeUndefined();
+});
+
+test.each([{ interests: "книги" }, { interests: "" }, { interests: ["один", "два"] }])("personalized interests are not indexed (%j)", async ({ interests }) => {
+  const metadata = await generateMetadata({ searchParams: Promise.resolve({ interests }) });
+  expect(metadata.robots).toEqual({ index: false, follow: true });
+  expect(metadata.alternates?.canonical).toBe("/gifts");
 });
