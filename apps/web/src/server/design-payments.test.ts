@@ -56,7 +56,7 @@ test("checkout uses durable order price, idempotency key and receipt, never unlo
   expect((init.headers as Record<string, string>)["Idempotence-Key"]).toBe("order-1");
   expect(body.amount).toEqual({ value: "199.00", currency: "RUB" });
   expect(body.receipt.customer.email).toBe("saved@example.test");
-  expect(body.confirmation.return_url).toBe("https://example.test/lists/list-1/design?payment=return");
+  expect(body.confirmation.return_url).toBe("https://example.test/lists/list-1/design?payment=return&order=order-1");
   expect(attachDesignPayment).toHaveBeenCalledWith(undefined, "order-1", "payment-1", "https://yoomoney.ru/checkout/test");
   expect(confirmDesignPayment).not.toHaveBeenCalled();
 });
