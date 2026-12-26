@@ -197,16 +197,12 @@
   color: #fff8ec;
 }
 .hero__title em { display: block; font-style: italic; font-weight: 400; }
-/* На тёмном фото-герое старый жёлтый маркер из globals даёт белый/золотой текст на светлой полосе — перебиваем: тёмные чернила на плотном золоте */
+/* Светлый акцент сохраняет читаемость над тёмной фотографией. */
 .hero .hero__title .hero__accent {
   margin-top: 0.06em;
-  color: #1a1510;
-  background-image: linear-gradient(
-    transparent 58%,
-    rgb(232 200 143 / 0.96) 58%,
-    rgb(232 200 143 / 0.96) 94%,
-    transparent 94%
-  );
+  color: #ffe4ac;
+  background-image: none;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.45);
 }
 .hero__lead { max-width: 430px; margin: 0 0 24px; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; color: rgb(255 248 236 / 0.82); }
 .hero__actions { display: grid; gap: 12px; max-width: 360px; }
