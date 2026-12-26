@@ -125,9 +125,9 @@ const OCCASIONS = [
     photo: "/gifts/seo/birthday-1.webp",
   },
   {
-    title: "Свадьба",
-    text: "Гости видят свободные идеи, а пара не получает два одинаковых подарка.",
-    href: "/gifts/wedding",
+    title: "Вишлист на свадьбу",
+    text: "Соберите общий список желаний и отправьте гостям ссылку в приглашении.",
+    href: "/wishlist/wedding",
     photo: "/gifts/seo/wedding-2.webp",
   },
   {

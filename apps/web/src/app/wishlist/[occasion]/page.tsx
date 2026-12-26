@@ -70,7 +70,7 @@ export default async function WishlistLandingPage({ params }: { params: Promise<
           </div>
           <div className={styles.photo}>
             <Image
-              src={`/landing/wishlist-${occasion}.webp`}
+              src={"heroImage" in page ? page.heroImage : `/landing/wishlist-${occasion}.webp`}
               alt=""
               fill
               sizes="(max-width: 767px) 94vw, (max-width: 1200px) 48vw, 570px"
@@ -101,6 +101,21 @@ export default async function WishlistLandingPage({ params }: { params: Promise<
           )}
         </section>
 
+        {"examples" in page && (
+          <section className={styles.guide} aria-labelledby="wishlist-examples">
+            <h2 id="wishlist-examples">{page.examples.heading}</h2>
+            <ul className={styles.exampleGrid}>
+              {page.examples.items.map((item) => (
+                <li key={item.title}>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                  <Link href={item.href}>{item.label} →</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section className={styles.faq} aria-labelledby="wishlist-faq">
           <h2 id="wishlist-faq">Частые вопросы</h2>
           <div className={styles.questions}>
@@ -112,6 +127,14 @@ export default async function WishlistLandingPage({ params }: { params: Promise<
             ))}
           </div>
         </section>
+        {"examples" in page && (
+          <section className={styles.endCta} aria-labelledby="wishlist-end">
+            <h2 id="wishlist-end">Соберите свой список желаний</h2>
+            <p>Создание списка бесплатно. Гостям не нужно регистрироваться.</p>
+            <Link className="button" href="/lists">Создать вишлист бесплатно</Link>
+            <Link className={styles.endGuide} href="/articles/kak-sostavit-vishlist">Как составить вишлист</Link>
+          </section>
+        )}
         <SiteFooter />
       </div>
     </main>

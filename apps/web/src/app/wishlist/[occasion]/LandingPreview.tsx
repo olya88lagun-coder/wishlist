@@ -16,6 +16,17 @@ const PREVIEWS: Record<string, Preview> = {
       { title: "Набор акварели", price: "2 490 ₽", image: "/landing/demo-watercolors.webp", state: "free" },
     ],
   },
+  wedding: {
+    title: "Свадьба Маши и Димы",
+    days: "30 дней",
+    secret: "Пара не узнает, кто подарил",
+    text: "Гость выбирает свободный подарок из общего списка пары. Другие гости увидят отметку о бронировании, а имя дарителя останется секретом.",
+    gifts: [
+      { title: "Настольная лампа", price: "3 290 ₽", image: "/landing/demo-lamp.webp", state: "booking" },
+      { title: "Подарочная книга", price: "1 890 ₽", image: "/landing/demo-book.webp", state: "reserved" },
+      { title: "Набор акварели", price: "2 490 ₽", image: "/landing/demo-watercolors.webp", state: "free" },
+    ],
+  },
   "new-year": {
     title: "Новый год у Орловых",
     days: "48 дней",
