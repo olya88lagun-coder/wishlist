@@ -48,3 +48,18 @@ test.each([null, { event: "auth_completed", params: { provider: "other" } }, { e
   expect(() => collectAnalyticsCompletions()).not.toThrow();
   expect(trackEvent).not.toHaveBeenCalled();
 });
+
+test("Santa confirmations reach their goals once, including anonymous participants", () => {
+  for (const cookie of [
+    completionCookie({ event: "santa_created", params: {} }),
+    completionCookie({ event: "santa_joined", params: { signed_in: false } }),
+    completionCookie({ event: "santa_drawn", params: {} }),
+  ]) jar.set(cookie.name, encodeURIComponent(cookie.value));
+  collectAnalyticsCompletions();
+  collectAnalyticsCompletions();
+  expect(trackEvent).toHaveBeenCalledTimes(3);
+  expect(trackEvent).toHaveBeenNthCalledWith(1, "santa_created");
+  expect(trackEvent).toHaveBeenNthCalledWith(2, "santa_joined", { signed_in: false });
+  expect(trackEvent).toHaveBeenNthCalledWith(3, "santa_drawn");
+  expect(jar).toEqual(new Map([["wl_session", "dummy-session"]]));
+});
