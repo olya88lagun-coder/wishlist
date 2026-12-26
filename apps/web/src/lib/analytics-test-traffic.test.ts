@@ -84,6 +84,7 @@ test("Metrika init receives only page paths and campaign parameters", () => {
   const queued = (page.ym as unknown as { a: unknown[][] }).a;
   expect(queued[0]![2]).toMatchObject({
     ssr: true,
+    defer: true,
     triggerEvent: true,
     webvisor: false,
     clickmap: true,
@@ -141,7 +142,8 @@ test("normal inline loading and an explicit QA reset initialize only once", () =
   page.__wlLoadMetrika!();
   expect(document.createElement).toHaveBeenCalledTimes(1);
   const queued = (page.ym as unknown as { a: unknown[][] }).a;
-  expect(queued).toHaveLength(1);
+  expect(queued).toHaveLength(2);
+  expect(Array.from(queued[1]!).slice(0, 3)).toEqual([112836417, "hit", "https://my-wish-list.online/gifts"]);
   expect(Array.from(queued[0]!).slice(0, 2)).toEqual([112836417, "init"]);
   const normal = loader();
   expect(normal.document.createElement).toHaveBeenCalledTimes(1);
@@ -162,12 +164,12 @@ test("entering QA stops an active counter and explicit reset initializes it once
   expect(automaticTracking).toBe(false);
   expect(page.__wlMetrikaStarted).toBe(false);
   expect(page.__wlMetrikaReady).toBe(false);
-  expect(page.ym.mock.calls.map((call) => call[1])).toEqual(["init", "destruct"]);
+  expect(page.ym.mock.calls.map((call) => call[1])).toEqual(["init", "hit", "destruct"]);
   page.location.search = "?analytics_test=0";
   page.__wlLoadMetrika!();
   page.__wlLoadMetrika!();
   expect(automaticTracking).toBe(true);
-  expect(page.ym.mock.calls.map((call) => call[1])).toEqual(["init", "destruct", "init"]);
+  expect(page.ym.mock.calls.map((call) => call[1])).toEqual(["init", "hit", "destruct", "init", "hit"]);
   expect(document.createElement).toHaveBeenCalledTimes(1);
 });
 
@@ -183,7 +185,7 @@ test("QA cancels a delayed init without queuing a destruct that could kill the n
   page.location.search = "?analytics_test=0";
   page.__wlLoadMetrika!();
   const ownCalls = stub.a.filter((call) => call[0] === 112836417);
-  expect(ownCalls).toHaveLength(1);
+  expect(ownCalls).toHaveLength(2);
   expect(ownCalls[0]![1]).toBe("init");
   expect(document.createElement).toHaveBeenCalledTimes(1);
 });
@@ -199,4 +201,26 @@ test("stopping an active ym.a-backed counter removes its buffered calls and pres
   expect(buffered).toEqual([[999, "init"]]);
   expect(page.__wlMetrikaStarted).toBe(false);
   expect(page.__wlMetrikaReady).toBe(false);
+});
+
+test("SPA routes record one hit per sanitized URL without leaking personal paths or query parameters", () => {
+  const { page } = loader(tab("?utm_source=vk&email=private"), false, "https://yandex.ru/search/?text=wishlist");
+  const queued = (page.ym as unknown as { a: unknown[][] }).a;
+  page.__wlLoadMetrika!();
+  page.location.href = "https://my-wish-list.online/lists/private-id/design?order=private";
+  page.__wlLoadMetrika!();
+  page.__wlLoadMetrika!();
+  page.location.href = "https://my-wish-list.online/santa/join/private-invite";
+  page.__wlLoadMetrika!();
+  page.location.href = "https://my-wish-list.online/private-wishlist-slug";
+  page.__wlLoadMetrika!();
+  const hits = queued.filter(call => call[1] === "hit");
+  expect(hits.map(call => call[2])).toEqual([
+    "https://my-wish-list.online/gifts?utm_source=vk",
+    "https://my-wish-list.online/lists/_/design",
+    "https://my-wish-list.online/santa/join",
+    "https://my-wish-list.online/shared-list",
+  ]);
+  expect(hits[1]![3]).toMatchObject({ referer: "https://my-wish-list.online/gifts?utm_source=vk", title: "MyWishList — личный раздел" });
+  expect(JSON.stringify(hits)).not.toContain("private");
 });
