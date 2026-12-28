@@ -12,7 +12,7 @@ const config = { YOOKASSA_SALES_ENABLED: "true", YOOKASSA_SHOP_ID: "123", YOOKAS
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
 const order = { id: "order-1", userId: "owner-1", wishlistId: "list-1", amountKopecks: 19900, paymentId: "payment-1" };
-const payment = { id: "payment-1", status: "succeeded", paid: true, test: true, amount: { value: "199.00", currency: "RUB" }, metadata: { orderId: "order-1", userId: "owner-1", wishlistId: "list-1" } };
+const payment = { recipient: { account_id: "123" }, id: "payment-1", status: "succeeded", paid: true, test: true, amount: { value: "199.00", currency: "RUB" }, metadata: { orderId: "order-1", userId: "owner-1", wishlistId: "list-1" } };
 
 test("sales are disabled by default and require explicit receipt settings and terms", () => {
   expect(readPaymentConfig({})).toBeNull();
@@ -55,6 +55,7 @@ test("checkout uses durable order price, idempotency key and receipt, never unlo
   const body = JSON.parse(init.body as string);
   expect((init.headers as Record<string, string>)["Idempotence-Key"]).toBe("order-1");
   expect(body.amount).toEqual({ value: "199.00", currency: "RUB" });
+  expect(body.metadata.receipt_email).toBe("saved@example.test");
   expect(body.receipt.customer.email).toBe("saved@example.test");
   expect(body.confirmation.return_url).toBe("https://example.test/lists/list-1/design?payment=return&order=order-1");
   expect(attachDesignPayment).toHaveBeenCalledWith(undefined, "order-1", "payment-1", "https://yoomoney.ru/checkout/test");
@@ -73,7 +74,7 @@ test("checkout without VAT code sends no receipt and keeps the rest of the payme
   expect(body).not.toHaveProperty("receipt");
   expect(body.amount).toEqual({ value: "199.00", currency: "RUB" });
   expect(body.capture).toBe(true);
-  expect(body.metadata).toEqual({ orderId: "order-1", userId: "owner-1", wishlistId: "list-1" });
+  expect(body.metadata).toEqual({ receipt_email: "saved@example.test", orderId: "order-1", userId: "owner-1", wishlistId: "list-1" });
 });
 
 test("verification re-fetches from provider and rejects substituted amount", async () => {
@@ -109,5 +110,24 @@ test.each([["new_year", "Новогоднее оформление вишлис�
   expect(body.amount.value).toBe("149.00");
   expect(body.description).toBe(description);
   expect(body.receipt.items[0].description).toBe(body.description);
+  expect(confirmDesignPayment).not.toHaveBeenCalled();
+});
+
+test("a changed address cannot reuse the old payment or open a second one", async () => {
+  for (const [key, value] of Object.entries(config)) vi.stubEnv(key, value);
+  const url = "https://yoomoney.ru/checkout/test";
+  vi.mocked(beginDesignPurchase).mockResolvedValue({ ...order, email: "original@example.test", testMode: true, confirmationUrl: url } as never);
+  const fetcher = vi.fn();
+  vi.stubGlobal("fetch", fetcher);
+  expect(await createDesignCheckout("owner-1", "list-1", "children", "new@example.test")).toBeNull();
+  expect(await createDesignCheckout("owner-1", "list-1", "children", "original@example.test")).toBe(url);
+  expect(fetcher).not.toHaveBeenCalled();
+});
+
+test.each([{ recipient: { account_id: "other" } }, { test: false }])("rejects a different shop or mode on refresh", async (change) => {
+  for (const [key, value] of Object.entries(config)) vi.stubEnv(key, value);
+  vi.mocked(getDesignOrderByPayment).mockResolvedValue({ ...order, status: "pending", testMode: true } as never);
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ...payment, ...change })));
+  await expect(refreshDesignPayment(order.paymentId)).rejects.toThrow(/магазин/);
   expect(confirmDesignPayment).not.toHaveBeenCalled();
 });

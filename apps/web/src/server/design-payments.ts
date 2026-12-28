@@ -22,7 +22,8 @@ export function readPaymentConfig(source: Record<string, string | undefined> = p
 }
 
 const paymentSchema = z.object({
-  id: z.string().min(1).max(100), status: z.string(), paid: z.boolean(), test: z.boolean(),
+  id: z.string().min(1).max(100), status: z.enum(["pending", "waiting_for_capture", "succeeded", "canceled"]), paid: z.boolean(), test: z.boolean(),
+  recipient: z.object({ account_id: z.string() }),
   amount: z.object({ value: z.string().regex(/^\d+\.\d{2}$/), currency: z.string() }),
   metadata: z.object({ orderId: z.string(), wishlistId: z.string(), userId: z.string() }),
   confirmation: z.object({ confirmation_url: z.url().startsWith("https://").optional() }).optional(),
@@ -31,7 +32,8 @@ type Payment = z.infer<typeof paymentSchema>;
 type ExpectedOrder = Pick<DesignOrder, "id" | "userId" | "wishlistId" | "amountKopecks" | "paymentId">;
 
 function matchesOrder(order: ExpectedOrder, payment: Payment, testMode: boolean) {
-  return payment.id === order.paymentId && payment.test === testMode && payment.amount.currency === "RUB"
+  return Number.isSafeInteger(order.amountKopecks) && order.amountKopecks > 0
+    && payment.id === order.paymentId && payment.test === testMode && payment.amount.currency === "RUB"
     && payment.amount.value === (order.amountKopecks / 100).toFixed(2)
     && payment.metadata.orderId === order.id && payment.metadata.wishlistId === order.wishlistId && payment.metadata.userId === order.userId;
 }
@@ -53,7 +55,11 @@ async function api(path: string, init: RequestInit = {}) {
     if (response.status === 400 && error?.code === "invalid_request" && error?.parameter) throw new RejectedCheckout();
     throw new Error("Не удалось связаться с платёжным сервисом");
   }
-  return paymentSchema.parse(await response.json());
+  const payment = paymentSchema.parse(await response.json());
+  if (payment.recipient.account_id !== config.YOOKASSA_SHOP_ID || payment.test !== (config.YOOKASSA_TEST_MODE === "true")) {
+    throw new Error("Проверьте магазин и режим оплаты");
+  }
+  return payment;
 }
 
 class RejectedCheckout extends Error {}
@@ -61,8 +67,11 @@ class RejectedCheckout extends Error {}
 export async function createDesignCheckout(userId: string, wishlistId: string, product: DesignProduct, email: string): Promise<string | null> {
   const config = readPaymentConfig();
   if (!config) throw new Error("Оплата пока недоступна");
+  if (!z.email().max(254).safeParse(email).success) throw new Error("Проверьте email");
   const order = await beginDesignPurchase(getDb(), userId, wishlistId, product, email, config.YOOKASSA_TEST_MODE === "true");
   if (!order) return null;
+  // Изменение email на сайте не меняет уже созданный платёж в ЮKassa.
+  if (order.email !== email || order.testMode !== (config.YOOKASSA_TEST_MODE === "true")) return null;
   if (order.paymentId && order.confirmationUrl) return order.confirmationUrl;
   // The provider retains idempotency keys for 24 hours. Never recreate an ambiguous older charge.
   if (Date.now() - order.createdAt.getTime() > 23 * 60 * 60 * 1000) throw new Error("Нужна проверка предыдущего платежа");
@@ -74,7 +83,7 @@ export async function createDesignCheckout(userId: string, wishlistId: string, p
     method: "POST", headers: { "Idempotence-Key": order.id },
     body: JSON.stringify({ amount, capture: true, description,
       confirmation: { type: "redirect", return_url: `${getEnv().APP_URL.replace(/\/$/, "")}/lists/${wishlistId}/design?payment=return&order=${encodeURIComponent(order.id)}` },
-      metadata: { orderId: order.id, userId, wishlistId },
+      metadata: { orderId: order.id, userId, wishlistId, receipt_email: order.email },
       ...(config.YOOKASSA_VAT_CODE ? { receipt: { customer: { email: order.email },
         ...(config.YOOKASSA_TAX_SYSTEM_CODE ? { tax_system_code: config.YOOKASSA_TAX_SYSTEM_CODE } : {}),
         items: [{ description, quantity: "1.00", amount, vat_code: config.YOOKASSA_VAT_CODE, payment_mode: "full_payment", payment_subject: "service" }],
@@ -85,7 +94,7 @@ export async function createDesignCheckout(userId: string, wishlistId: string, p
     if (error instanceof RejectedCheckout) await rejectUnattachedDesignPurchase(getDb(), order.id);
     throw error;
   }
-  if (!matchesOrder({ ...order, paymentId: payment.id }, payment, config.YOOKASSA_TEST_MODE === "true")) throw new Error("Платёж требует проверки");
+  if ((order.paymentId && order.paymentId !== payment.id) || !matchesOrder({ ...order, paymentId: payment.id }, payment, config.YOOKASSA_TEST_MODE === "true")) throw new Error("Платёж требует проверки");
   const url = payment.confirmation?.confirmation_url ?? null;
   await attachDesignPayment(getDb(), order.id, payment.id, url);
   if (payment.status === "succeeded" || payment.status === "canceled") await refreshDesignPayment(payment.id);
@@ -98,7 +107,7 @@ export async function refreshDesignPayment(paymentId: string): Promise<boolean> 
   if (!order) return false;
   if (order.status !== "pending") return order.status === "succeeded";
   const config = readPaymentConfig(process.env, false);
-  if (!config) return false;
+  if (!config || order.paymentId !== paymentId || order.testMode !== (config.YOOKASSA_TEST_MODE === "true")) return false;
   const payment = await api(`payments/${encodeURIComponent(paymentId)}`);
   if (isVerifiedDesignPayment(order, payment, order.testMode)) return confirmDesignPayment(getDb(), order.id, paymentId);
   if (payment.status === "canceled" && matchesOrder(order, payment, order.testMode)) await cancelDesignPayment(getDb(), order.id, paymentId);

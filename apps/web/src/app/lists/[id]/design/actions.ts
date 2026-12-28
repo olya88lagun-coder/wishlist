@@ -25,7 +25,7 @@ export async function checkoutDesignAction(wishlistId: string, _state: DesignSta
   let url: string | null;
   try { url = await createDesignCheckout(user.id, wishlistId, parsed.data.product, parsed.data.email); }
   catch { return { message: "Не удалось начать оплату. Повторите попытку: новый платёж не будет создан вместо уже начатого." }; }
-  if (!url) return { message: "Пакет уже куплен либо другой платёж ещё не завершён. Проверьте оплату." };
+  if (!url) return { message: "Проверьте предыдущую оплату. Если вы изменили email, дождитесь отмены прежнего платежа и повторите покупку." };
   redirect(url);
 }
 
